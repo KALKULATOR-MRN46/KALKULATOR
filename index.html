@@ -1,0 +1,2178 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1b2028">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Kalkulator RMD-115N</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+:root{
+  --ink:#16211b; --lcd1:#cfdac6; --lcd2:#b9c7ae;
+  --body1:#1b2028; --body2:#0f1217;
+  --fk:#2e3542; --fk2:#252b36; --fktx:#e9edf3;
+  --nk:#e3e7ec; --nk2:#c9cfd7; --nktx:#151a21;
+  --ak:#e0583c; --ak2:#c4442b;
+  --shl:#f4b844; --all:#ff8f8f; --bsl:#69d2e7;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#07090c;overscroll-behavior:none}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.calc{height:100vh;height:100dvh;max-width:480px;margin:0 auto;display:flex;flex-direction:column;
+  padding:calc(env(safe-area-inset-top) + 8px) 10px calc(env(safe-area-inset-bottom) + 4px);
+  background:linear-gradient(180deg,var(--body1),var(--body2));}
+.brand{display:flex;align-items:center;justify-content:space-between;padding:0 4px 6px}
+.brand .nm{font-weight:800;letter-spacing:.06em;font-size:17px;color:#dfe5ee}
+.brand .nm small{display:block;font-weight:600;font-size:9px;letter-spacing:.18em;color:#8b96a8;margin-top:1px}
+.solar{display:flex;gap:2px;padding:3px;background:#2a2016;border-radius:4px}
+.solar i{width:17px;height:15px;background:linear-gradient(135deg,#4a3526,#2d2017);border-radius:1px}
+.bezel{background:#262c36;border-radius:12px;padding:7px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 2px 8px rgba(0,0,0,.5)}
+#lcd{position:relative;height:clamp(128px,24vh,172px);border-radius:6px;overflow:hidden;color:var(--ink);
+  background:linear-gradient(170deg,var(--lcd1),var(--lcd2));box-shadow:inset 0 2px 6px rgba(0,0,0,.35);
+  display:flex;flex-direction:column;padding:2px 7px 4px}
+#lcd.off>*{visibility:hidden}
+#ind{display:flex;gap:6px;font-size:10px;font-weight:700;height:13px;line-height:13px;white-space:nowrap;overflow:hidden}
+#ind span{opacity:.1}#ind span.on{opacity:1}
+#ind .sp{flex:1}
+#scr{flex:1;position:relative;display:flex;flex-direction:column;min-height:0}
+.m{white-space:nowrap;line-height:1.15}
+.lin{flex:1;overflow:hidden;display:flex;align-items:center;font-size:22px;min-height:0;position:relative}
+.lin .trk,.lout .trk{display:inline-block;white-space:nowrap}
+.lout{height:44%;display:flex;align-items:center;justify-content:flex-end;font-size:30px;overflow:hidden;white-space:nowrap}
+.lout .lbl{margin-right:auto;font-size:15px;font-weight:700}
+.arrL,.arrR{position:absolute;top:50%;transform:translateY(-50%);font-size:11px;opacity:.8}
+.arrL{left:-4px}.arrR{right:-4px}
+/* natural display */
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .07em;font-size:.94em;line-height:1.08}
+.frac>.n{border-bottom:2px solid var(--ink);padding:0 .14em .05em;display:block;text-align:center}
+.frac>.d{padding:.05em .14em 0;display:block;text-align:center}
+.frac .frac{font-size:1em}
+.sqrt{display:inline-flex;align-items:stretch;vertical-align:middle;margin-left:.02em}
+.sqrt>.sg{width:.6em;flex:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpolyline points='2,58 22,48 50,98 98,2' fill='none' stroke='%2316211b' stroke-width='9' vector-effect='non-scaling-stroke' style='stroke-width:2px'/%3E%3C/svg%3E") no-repeat center/100% 100%}
+.sqrt>.rad{border-top:2px solid var(--ink);padding:.08em .1em 0 .04em;display:inline-block;line-height:1.1}
+.root{display:inline-flex;align-items:flex-start;vertical-align:middle}
+.root>.ri{font-size:.6em;margin-right:-.42em;margin-top:-.15em;position:relative;z-index:1}
+.pw{display:inline-block;font-size:.66em;vertical-align:.78em;margin-left:.03em}
+.lb{display:inline-block;font-size:.66em;vertical-align:-.4em;margin:0 .05em}
+.abs{display:inline-block;border-left:2px solid var(--ink);border-right:2px solid var(--ink);padding:0 .12em;margin:0 .08em;vertical-align:middle;line-height:1.1}
+.int,.sum{display:inline-flex;align-items:center;vertical-align:middle}
+.isg{font-size:1.5em;line-height:1;transform:scaleY(1.15);margin-right:-.05em}
+.lim{display:inline-flex;flex-direction:column;justify-content:space-between;align-self:stretch;font-size:.6em;margin-right:.18em;line-height:1}
+.lim2{display:inline-flex;flex-direction:column;align-items:center;font-size:.6em;margin-right:.12em;line-height:1}
+.sg2{font-size:1.85em;line-height:.95}
+.dx{margin-left:.12em}
+.sl{display:inline-block}
+.at{display:inline-flex;align-items:flex-end;align-self:stretch}
+.at .lo{font-size:.6em;margin-bottom:-.25em}
+.x10{font-size:.8em;margin-left:.06em}
+.ph{display:inline-block;width:.5em;height:.72em;border:1.5px dashed var(--ink);vertical-align:-.04em;opacity:.6;margin:0 .05em}
+.ph.act{opacity:1;border-style:solid;animation:blinkb 1s steps(1) infinite}
+.cur{display:inline-block;width:2px;height:1.05em;background:var(--ink);vertical-align:-.17em;margin:0 -1px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+@keyframes blinkb{50%{background:var(--ink)}}
+.fn{letter-spacing:-.01em}
+.vr{font-style:normal}
+.op{margin:0 .04em}
+.im{font-family:Georgia,serif;font-style:italic}
+.kw{font-size:.82em;font-weight:600;margin:0 .1em}
+/* layar lain */
+.menu{display:grid;grid-template-columns:repeat(var(--cols,2),1fr);gap:1px 10px;font-size:17px;padding:2px 2px 0;align-content:start}
+.menu.c1{font-size:15px}
+.menu div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:1px 2px;border-radius:3px}
+.menu div:active{background:rgba(22,33,27,.15)}
+.menu b{font-weight:700}
+.mtitle{font-size:16px;font-weight:700;padding:2px 2px 0}
+.mnote{font-size:15px;padding:2px}
+.err{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px}
+.err b{font-size:22px}
+.err small{font-size:12px;font-weight:600}
+.tbl{width:100%;border-collapse:collapse;font-size:15px;table-layout:fixed}
+.tbl td,.tbl th{border:1px solid rgba(22,33,27,.45);padding:0 4px;text-align:right;height:19px;white-space:nowrap;overflow:hidden}
+.tbl th{font-weight:700;text-align:center;font-size:13px}
+.tbl td.no{width:22px;text-align:center;font-size:12px;font-weight:700}
+.tbl td.sel{background:var(--ink);color:var(--lcd1)}
+.tfoot{flex:1;display:flex;align-items:center;justify-content:flex-end;font-size:20px;overflow:hidden;white-space:nowrap}
+.tfoot .lbl{margin-right:auto;font-size:14px;font-weight:700}
+.soln{display:flex;flex-direction:column;flex:1;min-height:0}
+.soln .a{font-size:15px;opacity:.85;height:22px;overflow:hidden;white-space:nowrap}
+.soln .b,.soln .c{flex:1;display:flex;align-items:center;justify-content:space-between;font-size:22px;white-space:nowrap;overflow:hidden}
+.soln .c{font-size:17px}
+/* keypad */
+.pad{flex:1;display:flex;flex-direction:column;gap:6px;padding-top:8px;min-height:0}
+.g6{flex:4.9;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(5,1fr);column-gap:6px;row-gap:3px;min-height:0}
+.g5{flex:4.8;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(4,1fr);column-gap:8px;row-gap:4px;min-height:0}
+.k{display:flex;flex-direction:column;min-width:0;min-height:0}
+.k .lab{height:13px;display:flex;justify-content:space-between;align-items:flex-end;font-size:9.5px;font-weight:700;line-height:1;padding:0 1px;white-space:nowrap;gap:2px}
+.g5 .k .lab{height:14px;font-size:10.5px}
+.lab .s{color:var(--shl)}.lab .a{color:var(--all)}.lab .b{color:var(--bsl)}
+.lab .s,.lab .a,.lab .b{overflow:hidden;text-overflow:clip}
+.k button{flex:1;min-height:0;width:100%;border:0;border-radius:9px;font:inherit;font-weight:600;cursor:pointer;
+  background:linear-gradient(180deg,var(--fk),var(--fk2));color:var(--fktx);font-size:15px;padding:0;
+  box-shadow:0 2px 0 #0a0c10,inset 0 1px 0 rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;touch-action:manipulation}
+.k button.pr{transform:translateY(1px);box-shadow:0 1px 0 #0a0c10;filter:brightness(1.25)}
+.g5 .k button{background:linear-gradient(180deg,var(--nk),var(--nk2));color:var(--nktx);font-size:22px;border-radius:10px;box-shadow:0 2px 0 #6b7380,inset 0 1px 0 #fff}
+.g5 .k button.pr{box-shadow:0 1px 0 #6b7380;filter:brightness(.92)}
+.g5 .k.acc button{background:linear-gradient(180deg,var(--ak),var(--ak2));color:#fff;font-size:17px;box-shadow:0 2px 0 #7d2a19,inset 0 1px 0 rgba(255,255,255,.25)}
+.g5 .k.sm button{font-size:16px}
+.k.kshift button{color:var(--shl)}.k.kalpha button{color:var(--all)}
+.k.kshift button.lit{background:var(--shl);color:#1a1a1a}.k.kalpha button.lit{background:var(--all);color:#1a1a1a}
+.k.kon button{background:linear-gradient(180deg,#3d5a80,#2e4766)}
+.bx{display:inline-block;width:.5em;height:.62em;border:1.3px solid currentColor;vertical-align:-.05em;border-radius:1px}
+.fb{display:inline-flex;flex-direction:column;align-items:center;line-height:1;font-size:.8em}
+.fb i{width:1em;border-top:1.5px solid currentColor;margin:1px 0}
+.sup{font-size:.65em;vertical-align:.6em}
+/* replay pad */
+.rp{grid-column:3/5;grid-row:1/3;display:flex;align-items:center;justify-content:center;min-height:0}
+.disk{position:relative;height:100%;aspect-ratio:1;max-width:100%;border-radius:50%;
+  background:radial-gradient(circle at 50% 40%,#465063,#262c37 70%);box-shadow:0 2px 0 #0a0c10,inset 0 1px 0 rgba(255,255,255,.12)}
+.disk button{position:absolute;border:0;background:transparent;color:#cdd5e0;font-size:12px;padding:0;width:36%;height:36%;border-radius:50%;cursor:pointer}
+.disk button.pr{background:rgba(255,255,255,.12)}
+.disk .u{top:0;left:32%}.disk .d{bottom:0;left:32%}.disk .l{left:0;top:32%}.disk .r{right:0;top:32%}
+.disk .c{position:absolute;inset:34%;border-radius:50%;background:#1d222b;display:flex;align-items:center;justify-content:center;font-size:7px;letter-spacing:.08em;color:#7d889a;font-weight:700}
+.wm{text-align:center;font-size:9px;color:rgba(255,255,255,.38);padding-top:5px;letter-spacing:.02em;white-space:nowrap;overflow:hidden}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#333c4a;color:#fff;font-size:13px;padding:8px 14px;border-radius:18px;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.on{opacity:.95}
+
+</style>
+</head>
+<body>
+<div class="calc">
+  <div class="brand">
+    <div class="nm">RMD-115N<small>NATURAL DISPLAY</small></div>
+    <div class="solar"><i></i><i></i><i></i><i></i></div>
+  </div>
+  <div class="bezel"><div id="lcd"><div id="ind"></div><div id="scr"></div></div></div>
+  <div class="pad">
+    <div class="g6" id="g6"></div>
+    <div class="g5" id="g5"></div>
+  </div>
+  <div class="wm">Program Create By Ramdan · Business/Collab : 0821-2096-4478</div>
+</div>
+
+<script>
+'use strict';
+/* =====================================================================
+   ENGINE — model ekspresi (natural display), parser, evaluator, format
+   ===================================================================== */
+class CalcError extends Error { constructor(m) { super(m); this.name = 'CalcError'; } }
+const E_MATH = 'Math ERROR', E_SYN = 'Syntax ERROR', E_SOLVE = "Can't Solve", E_ARG = 'Argument ERROR';
+const mathErr = () => { throw new CalcError(E_MATH); };
+const synErr = () => { throw new CalcError(E_SYN); };
+
+/* ---------- Node pohon ekspresi ---------- */
+const TPL_SLOTS = { frac: 2, mixed: 3, sqrt: 1, root: 2, pow: 1, logb: 2, abs: 1, integ: 3, deriv: 2, sum: 3 };
+const T = v => ({ v });
+const mkTpl = k => ({ k, s: Array.from({ length: TPL_SLOTS[k] }, () => []) });
+const isTpl = n => !!(n && n.s);
+const clone = x => JSON.parse(JSON.stringify(x));
+
+function findParent(list, target) {
+  for (let i = 0; i < list.length; i++) {
+    const n = list[i];
+    if (!n.s) continue;
+    for (let j = 0; j < n.s.length; j++) {
+      if (n.s[j] === target) return { node: n, si: j, list, idx: i };
+      const r = findParent(n.s[j], target);
+      if (r) return r;
+    }
+  }
+  return null;
+}
+
+/* ---------- Editor (kursor di dalam pohon) ---------- */
+class Editor {
+  constructor(tree) { this.set(tree || []); }
+  set(tree, atStart) { this.root = tree; this.cur = { arr: tree, i: atStart ? 0 : tree.length }; }
+  clear() { this.set([]); }
+  isEmpty() { return this.root.length === 0; }
+  insert(node) {
+    const { arr, i } = this.cur;
+    arr.splice(i, 0, node);
+    if (isTpl(node)) {
+      // masuk ke slot kosong pertama
+      let si = node.s.findIndex(s => s.length === 0);
+      if (si < 0) si = 0;
+      this.cur = { arr: node.s[si], i: node.s[si].length };
+    } else this.cur = { arr, i: i + 1 };
+  }
+  insertMany(nodes) { nodes.forEach(n => this.insert(n)); }
+  right() {
+    const { arr, i } = this.cur;
+    if (i < arr.length) {
+      const n = arr[i];
+      if (isTpl(n)) this.cur = { arr: n.s[0], i: 0 }; else this.cur.i++;
+      return;
+    }
+    const p = findParent(this.root, arr);
+    if (!p) { this.cur = { arr: this.root, i: 0 }; return; } // wrap ke awal
+    if (p.si < p.node.s.length - 1) this.cur = { arr: p.node.s[p.si + 1], i: 0 };
+    else this.cur = { arr: p.list, i: p.idx + 1 };
+  }
+  left() {
+    const { arr, i } = this.cur;
+    if (i > 0) {
+      const n = arr[i - 1];
+      if (isTpl(n)) { const l = n.s[n.s.length - 1]; this.cur = { arr: l, i: l.length }; }
+      else this.cur.i--;
+      return;
+    }
+    const p = findParent(this.root, arr);
+    if (!p) { this.cur = { arr: this.root, i: this.root.length }; return; } // wrap ke akhir
+    if (p.si > 0) { const l = p.node.s[p.si - 1]; this.cur = { arr: l, i: l.length }; }
+    else this.cur = { arr: p.list, i: p.idx };
+  }
+  // pindah naik/turun di pecahan. return true jika berpindah
+  vert(dir) {
+    let arr = this.cur.arr;
+    for (;;) {
+      const p = findParent(this.root, arr);
+      if (!p) return false;
+      const k = p.node.k;
+      let to = -1;
+      if (k === 'frac') { if (dir > 0 && p.si === 0) to = 1; if (dir < 0 && p.si === 1) to = 0; }
+      if (k === 'mixed') { if (dir > 0 && p.si === 1) to = 2; if (dir < 0 && p.si === 2) to = 1; }
+      if (to >= 0) {
+        const t = p.node.s[to];
+        this.cur = { arr: t, i: Math.min(this.cur.i, t.length) };
+        return true;
+      }
+      arr = p.list;
+    }
+  }
+  del() {
+    const { arr, i } = this.cur;
+    if (i > 0) {
+      const n = arr[i - 1];
+      if (isTpl(n)) {
+        if (n.s.every(s => s.length === 0)) { arr.splice(i - 1, 1); this.cur.i--; }
+        else { const l = n.s[n.s.length - 1]; this.cur = { arr: l, i: l.length }; }
+        return;
+      }
+      arr.splice(i - 1, 1); this.cur.i--;
+      return;
+    }
+    const p = findParent(this.root, arr);
+    if (!p) return;
+    if (p.si > 0) { const l = p.node.s[p.si - 1]; this.cur = { arr: l, i: l.length }; return; }
+    const contents = [].concat(...p.node.s);
+    p.list.splice(p.idx, 1, ...contents);
+    this.cur = { arr: p.list, i: p.idx };
+  }
+}
+
+/* ---------- Tabel token ---------- */
+const POSTFIX = new Set(['sq', 'cube', 'inv', 'fact', 'pct', 'degm', 'radm', 'gradm', 'xhat', 'yhat', 'x1hat', 'x2hat']);
+const isPostfixTok = n => !!n && !n.s && (POSTFIX.has(n.v) || n.v.startsWith('conv:'));
+const isValTok = v => v === 'pi' || v === 'e' || v === 'ran' || v === 'ans' || v.startsWith('var:') || v.startsWith('const:') || v.startsWith('st:');
+const isDigitTok = (v, base) => /^[0-9.]$/.test(v) || (!!base && v.startsWith('hx:'));
+const startsOperand = (n, base) => {
+  if (!n) return false;
+  if (n.s) return n.k !== 'pow';
+  const v = n.v;
+  return isDigitTok(v, base) || v === '(' || v.startsWith('fn:') || isValTok(v) || v === 'E';
+};
+const RADIX = { DEC: 10, HEX: 16, BIN: 2, OCT: 8 };
+
+/* ---------- Parser ---------- */
+function parseTree(list, base) { return parseList(list, base || false, true); }
+
+function parseList(list, base, isTop) {
+  if (!list.length) synErr();
+  let p = 0;
+  const at = v => { const n = list[p]; return !!n && !n.s && n.v === v; };
+  const more = () => p < list.length;
+  const sub = l => parseList(l, base, false);
+
+  function readPlain() {
+    let s = '';
+    while (more() && !list[p].s && /^[0-9.]$/.test(list[p].v)) s += list[p++].v;
+    if (!s || s === '.' || (s.match(/\./g) || []).length > 1) synErr();
+    return s;
+  }
+  function number() {
+    if (base) {
+      let s = '';
+      while (more() && !list[p].s && isDigitTok(list[p].v, base)) {
+        const v = list[p++].v;
+        s += v.startsWith('hx:') ? v.slice(3) : v;
+      }
+      if (s.includes('.')) synErr();
+      const r = RADIX[base];
+      for (const ch of s) if (parseInt(ch, 16) >= r) synErr();
+      let v = parseInt(s, r);
+      if (r === 2) { if (s.replace(/^0+/, '').length > 16) mathErr(); if (v >= 32768) v -= 65536; }
+      else if (r !== 10) { if (v > 0xFFFFFFFF) mathErr(); v = v | 0; }
+      else if (v > 2147483647) mathErr();
+      return { t: 'num', v };
+    }
+    let s = readPlain();
+    if (at('dms')) {
+      p++;
+      let v = parseFloat(s);
+      if (more() && !list[p].s && /^[0-9.]$/.test(list[p].v)) {
+        v += parseFloat(readPlain()) / 60;
+        if (at('dms')) p++;
+        if (more() && !list[p].s && /^[0-9.]$/.test(list[p].v)) {
+          v += parseFloat(readPlain()) / 3600;
+          if (at('dms')) p++;
+        }
+      }
+      return { t: 'num', v };
+    }
+    if (at('E')) { p++; return { t: 'num', v: expPart(s) }; }
+    return { t: 'num', v: parseFloat(s) };
+  }
+  function expPart(mant) {
+    let sg = '';
+    if (at('neg') || at('-')) { sg = '-'; p++; } else if (at('+')) p++;
+    if (!(more() && !list[p].s && /^[0-9]$/.test(list[p].v))) synErr();
+    let e = '';
+    while (more() && !list[p].s && /^[0-9]$/.test(list[p].v)) e += list[p++].v;
+    const v = parseFloat(mant + 'e' + sg + e);
+    if (!isFinite(v)) mathErr();
+    return v;
+  }
+  function primary() {
+    const n = list[p];
+    if (!n) synErr();
+    if (n.s) {
+      if (n.k === 'pow') synErr();
+      p++;
+      return { t: 'tpl', k: n.k, s: n.s.map(sub) };
+    }
+    const v = n.v;
+    if (isDigitTok(v, base)) return number();
+    if (v === 'E') { if (base) synErr(); p++; return { t: 'num', v: expPart('1') }; }
+    if (v === '(') {
+      p++;
+      const e = expr();
+      if (at(')')) p++; else if (more()) synErr();
+      return e;
+    }
+    if (v.startsWith('fn:')) {
+      p++;
+      const args = [expr()];
+      while (at(',')) { p++; args.push(expr()); }
+      if (at(')')) p++; else if (more()) synErr();
+      return { t: 'fn', f: v.slice(3), args };
+    }
+    if (isValTok(v)) { p++; return { t: 'val', v }; }
+    synErr();
+  }
+  function postfix() {
+    let a = primary();
+    for (;;) {
+      const n = list[p];
+      if (!n) break;
+      if (n.s && n.k === 'pow') { p++; a = { t: 'pow', a, b: sub(n.s[0]) }; continue; }
+      if (isPostfixTok(n)) { p++; a = { t: 'post', op: n.v, a }; continue; }
+      break;
+    }
+    return a;
+  }
+  function unary() {
+    if (at('neg') || at('-')) { p++; return { t: 'neg', a: unary() }; }
+    if (at('+')) { p++; return unary(); }
+    return postfix();
+  }
+  function pc() {
+    let l = unary();
+    while (at('P') || at('C')) { const op = list[p++].v; l = { t: 'bin', op, l, r: unary() }; }
+    return l;
+  }
+  function mul() {
+    let l = pc();
+    for (;;) {
+      if (at('*') || at('/')) { const op = list[p++].v; l = { t: 'bin', op, l, r: pc() }; }
+      else if (startsOperand(list[p], base)) l = { t: 'bin', op: '*', l, r: pc() };
+      else break;
+    }
+    return l;
+  }
+  function add() {
+    let l = mul();
+    while (at('+') || at('-')) { const op = list[p++].v; l = { t: 'bin', op, l, r: mul() }; }
+    return l;
+  }
+  function land() {
+    let l = add();
+    while (at('and')) { p++; l = { t: 'bin', op: 'and', l, r: add() }; }
+    return l;
+  }
+  function expr() {
+    if (!base) return add();
+    let l = land();
+    while (at('or') || at('xor') || at('xnor')) { const op = list[p++].v; l = { t: 'bin', op, l, r: land() }; }
+    return l;
+  }
+  const l = expr();
+  if (isTop && at('=')) {
+    p++;
+    const r = expr();
+    if (more()) synErr();
+    return { t: 'eq', l, r };
+  }
+  if (more()) synErr();
+  return l;
+}
+
+/* ---------- Konstanta & konversi ---------- */
+const CONSTS = [
+  ['01', 'c', 'Kecepatan cahaya', 299792458],
+  ['02', 'g', 'Gravitasi standar', 9.80665],
+  ['03', 'G', 'Konstanta gravitasi', 6.6743e-11],
+  ['04', 'h', 'Konstanta Planck', 6.62607015e-34],
+  ['05', 'ħ', 'Planck tereduksi', 1.054571817e-34],
+  ['06', 'e', 'Muatan elementer', 1.602176634e-19],
+  ['07', 'mₑ', 'Massa elektron', 9.1093837015e-31],
+  ['08', 'mₚ', 'Massa proton', 1.67262192369e-27],
+  ['09', 'mₙ', 'Massa neutron', 1.67492749804e-27],
+  ['10', 'u', 'Satuan massa atom', 1.6605390666e-27],
+  ['11', 'Nₐ', 'Bilangan Avogadro', 6.02214076e23],
+  ['12', 'k', 'Konstanta Boltzmann', 1.380649e-23],
+  ['13', 'R', 'Konstanta gas', 8.314462618],
+  ['14', 'F', 'Konstanta Faraday', 96485.33212],
+  ['15', 'ε₀', 'Permitivitas vakum', 8.8541878128e-12],
+  ['16', 'μ₀', 'Permeabilitas vakum', 1.25663706212e-6],
+  ['17', 'σ', 'Stefan-Boltzmann', 5.670374419e-8],
+  ['18', 'a₀', 'Radius Bohr', 5.29177210903e-11],
+  ['19', 'atm', 'Atmosfer standar', 101325],
+  ['20', 'Vₘ', 'Volume molar gas', 0.02241396954],
+];
+// [kode, label, faktor] atau fungsi
+const CONVS = [
+  ['01', 'in▸cm', 2.54], ['02', 'cm▸in', 1 / 2.54],
+  ['03', 'ft▸m', 0.3048], ['04', 'm▸ft', 1 / 0.3048],
+  ['05', 'yd▸m', 0.9144], ['06', 'm▸yd', 1 / 0.9144],
+  ['07', 'mile▸km', 1.609344], ['08', 'km▸mile', 1 / 1.609344],
+  ['09', 'acre▸m²', 4046.8564224], ['10', 'm²▸acre', 1 / 4046.8564224],
+  ['11', 'ha▸m²', 10000], ['12', 'm²▸ha', 1e-4],
+  ['13', 'gal▸ℓ', 3.785411784], ['14', 'ℓ▸gal', 1 / 3.785411784],
+  ['15', 'km/h▸m/s', 1 / 3.6], ['16', 'm/s▸km/h', 3.6],
+  ['17', 'lb▸kg', 0.45359237], ['18', 'kg▸lb', 1 / 0.45359237],
+  ['19', 'kN▸kgf', 101.9716213], ['20', 'kgf▸kN', 1 / 101.9716213],
+  ['21', 'MPa▸kgf/cm²', 10.19716213], ['22', 'kgf/cm²▸MPa', 1 / 10.19716213],
+  ['23', 'atm▸Pa', 101325], ['24', 'Pa▸atm', 1 / 101325],
+  ['25', 'hp▸kW', 0.745699872], ['26', 'kW▸hp', 1 / 0.745699872],
+  ['27', 'cal▸J', 4.1868], ['28', 'J▸cal', 1 / 4.1868],
+  ['29', '°F▸°C', x => (x - 32) * 5 / 9], ['30', '°C▸°F', x => x * 9 / 5 + 32],
+];
+const constByCode = c => CONSTS.find(r => r[0] === c);
+const convByCode = c => CONVS.find(r => r[0] === c);
+
+/* ---------- Angka ---------- */
+function round15(x) { if (x === 0 || !isFinite(x)) return x; const r = parseFloat(x.toPrecision(15)); return r === 0 ? 0 : r; }
+function chk(x) { if (typeof x !== 'number' || !isFinite(x) || Math.abs(x) >= 1e100) mathErr(); return x; }
+function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { [a, b] = [b, a % b]; } return a; }
+const ndig = n => String(Math.abs(Math.round(n))).length;
+
+// pecahan terbaik p/q utk x (null jika tdk ada)
+function toFrac(x, maxDigits = 10, maxDen = 1e10) {
+  if (!isFinite(x)) return null;
+  const sg = x < 0 ? -1 : 1, v = Math.abs(x);
+  if (v >= 1e10) return null;
+  let h0 = 0, h1 = 1, k0 = 1, k1 = 0, b = v;
+  for (let it = 0; it < 64; it++) {
+    const a = Math.floor(b);
+    const h2 = a * h1 + h0, k2 = a * k1 + k0;
+    if (k2 > maxDen || h2 > 1e15) return null;
+    if (Math.abs(h2 / k2 - v) <= 2e-14 * Math.max(1, v)) {
+      if (ndig(h2) + ndig(k2) > maxDigits) return null;
+      return [sg * h2, k2];
+    }
+    h0 = h1; h1 = h2; k0 = k1; k1 = k2;
+    const fr = b - a;
+    if (fr < 1e-16) return null;
+    b = 1 / fr;
+  }
+  return null;
+}
+
+/* ---------- Evaluator ---------- */
+// C = {vars, ans, angle:'deg'|'rad'|'gra', base:false|'DEC'.., over:{}, flags:{}, setup, stat()}
+function getVar(C, name) { return (C.over && name in C.over) ? C.over[name] : (C.vars[name] || 0); }
+function withVar(C, name, v) { return Object.assign({}, C, { over: Object.assign({}, C.over, { [name]: v }) }); }
+
+function toRad(x, C) { return C.angle === 'deg' ? x * Math.PI / 180 : C.angle === 'gra' ? x * Math.PI / 200 : x; }
+function fromRad(x, C) { return C.angle === 'deg' ? x * 180 / Math.PI : C.angle === 'gra' ? x * 200 / Math.PI : x; }
+
+function trig(f, x, C) {
+  if (Math.abs(x) > 1e10) mathErr();
+  if (C.angle !== 'rad') {
+    const full = C.angle === 'deg' ? 360 : 400, q = full / 4;
+    const r = ((x % full) + full) % full;
+    if (r % q === 0) {
+      const k = r / q;
+      if (f === 'sin') return [0, 1, 0, -1][k];
+      if (f === 'cos') return [1, 0, -1, 0][k];
+      if (k % 2) mathErr();
+      return 0;
+    }
+  }
+  const t = toRad(x, C);
+  if (f === 'tan' && Math.abs(Math.cos(t)) < 1e-15) mathErr();
+  let y = Math[f](t);
+  if (Math.abs(y) < 1e-15 && Math.abs(t) > 1e-10) y = 0;
+  return y;
+}
+
+function powF(a, b) {
+  if (a === 0) { if (b <= 0) mathErr(); return 0; }
+  if (a < 0 && !Number.isInteger(b)) {
+    const f = toFrac(b, 8, 9999);
+    if (f && f[1] % 2 === 1) { const r = Math.pow(-a, b); return chk(Math.abs(f[0]) % 2 === 0 ? r : -r); }
+    mathErr();
+  }
+  return chk(Math.pow(a, b));
+}
+
+function nPr(n, r) {
+  if (!Number.isInteger(n) || !Number.isInteger(r) || n < 0 || r < 0 || r > n || n >= 1e10) mathErr();
+  let p = 1;
+  for (let i = 0; i < r; i++) { p *= (n - i); if (p >= 1e100) mathErr(); }
+  return p;
+}
+function nCr(n, r) {
+  if (!Number.isInteger(n) || !Number.isInteger(r) || n < 0 || r < 0 || r > n || n >= 1e10) mathErr();
+  r = Math.min(r, n - r);
+  let c = 1;
+  for (let i = 1; i <= r; i++) { c = c * (n - r + i) / i; if (c >= 1e100) mathErr(); }
+  return Math.round(c);
+}
+
+function rndByDisplay(x, setup) {
+  if (setup.disp === 'fix') { const f = Math.pow(10, setup.dispN); return Math.round(x * f) / f; }
+  const n = setup.disp === 'sci' ? (setup.dispN || 10) : 10;
+  return parseFloat(x.toPrecision(n));
+}
+
+function intChk(v) { v = Math.trunc(v); if (v < -2147483648 || v > 2147483647) mathErr(); return v; }
+
+function ev(n, C) {
+  switch (n.t) {
+    case 'num': return n.v;
+    case 'val': return valOf(n.v, C);
+    case 'neg': { const a = ev(n.a, C); return C.base ? intChk(-a) : -a; }
+    case 'bin': return binop(n.op, ev(n.l, C), ev(n.r, C), C);
+    case 'pow': if (C.base) synErr(); return powF(ev(n.a, C), ev(n.b, C));
+    case 'post': if (C.base) synErr(); return postOp(n.op, n.a, C);
+    case 'fn': return fnCall(n.f, n.args, C);
+    case 'tpl': if (C.base) synErr(); return chk(tplEval(n, C));
+    default: synErr();
+  }
+}
+
+function valOf(v, C) {
+  if (v === 'ans') return C.ans;
+  if (v.startsWith('var:')) return getVar(C, v.slice(4));
+  if (C.base) synErr();
+  if (v === 'pi') return Math.PI;
+  if (v === 'e') return Math.E;
+  if (v === 'ran') { C.flags.approx = true; return Math.floor(Math.random() * 1000) / 1000; }
+  if (v.startsWith('const:')) { const c = constByCode(v.slice(6)); if (!c) synErr(); return c[3]; }
+  if (v.startsWith('st:')) return statVal(C, v.slice(3));
+  synErr();
+}
+
+function statVal(C, name) {
+  const s = C.stat ? C.stat() : null;
+  if (!s || !(name in s) || s[name] === null || s[name] === undefined || !isFinite(s[name])) mathErr();
+  return s[name];
+}
+
+function binop(op, a, b, C) {
+  if (C.base) {
+    switch (op) {
+      case '+': return intChk(a + b);
+      case '-': return intChk(a - b);
+      case '*': return intChk(a * b);
+      case '/': if (b === 0) mathErr(); return intChk(a / b);
+      case 'and': return a & b;
+      case 'or': return a | b;
+      case 'xor': return a ^ b;
+      case 'xnor': return ~(a ^ b);
+      default: synErr();
+    }
+  }
+  switch (op) {
+    case '+': return chk(a + b);
+    case '-': return chk(a - b);
+    case '*': return chk(a * b);
+    case '/': if (b === 0) mathErr(); return chk(a / b);
+    case 'P': return chk(nPr(a, b));
+    case 'C': return chk(nCr(a, b));
+    default: synErr();
+  }
+}
+
+function postOp(op, an, C) {
+  const a = ev(an, C);
+  switch (op) {
+    case 'sq': return chk(a * a);
+    case 'cube': return chk(a * a * a);
+    case 'inv': if (a === 0) mathErr(); return chk(1 / a);
+    case 'fact': {
+      if (!Number.isInteger(a) || a < 0 || a > 69) mathErr();
+      let f = 1; for (let i = 2; i <= a; i++) f *= i; return f;
+    }
+    case 'pct': return a / 100;
+    case 'degm': return fromRad(a * Math.PI / 180, C);
+    case 'radm': return fromRad(a, C);
+    case 'gradm': return fromRad(a * Math.PI / 200, C);
+    case 'yhat': return chk(statEstimate(C, 'y', a));
+    case 'xhat': return chk(statEstimate(C, 'x', a));
+    case 'x1hat': return chk(statEstimate(C, 'x1', a));
+    case 'x2hat': return chk(statEstimate(C, 'x2', a));
+  }
+  if (op.startsWith('conv:')) {
+    const c = convByCode(op.slice(5));
+    if (!c) synErr();
+    return chk(typeof c[2] === 'function' ? c[2](a) : a * c[2]);
+  }
+  synErr();
+}
+
+function fnCall(f, argAsts, C) {
+  const two = f === 'Pol' || f === 'Rec';
+  if (argAsts.length !== (two ? 2 : 1)) synErr();
+  const a = ev(argAsts[0], C);
+  if (C.base) {
+    if (f === 'Not') return ~a;
+    if (f === 'Neg') return intChk(-a);
+    synErr();
+  }
+  switch (f) {
+    case 'sin': case 'cos': case 'tan': return trig(f, a, C);
+    case 'asin': if (Math.abs(a) > 1) mathErr(); return fromRad(Math.asin(a), C);
+    case 'acos': if (Math.abs(a) > 1) mathErr(); return fromRad(Math.acos(a), C);
+    case 'atan': return fromRad(Math.atan(a), C);
+    case 'sinh': return chk(Math.sinh(a));
+    case 'cosh': return chk(Math.cosh(a));
+    case 'tanh': return Math.tanh(a);
+    case 'asinh': return Math.asinh(a);
+    case 'acosh': if (a < 1) mathErr(); return Math.acosh(a);
+    case 'atanh': if (Math.abs(a) >= 1) mathErr(); return Math.atanh(a);
+    case 'log': if (a <= 0) mathErr(); return Math.log10(a);
+    case 'ln': if (a <= 0) mathErr(); return Math.log(a);
+    case 'Rnd': return rndByDisplay(a, C.setup);
+    case 'Pol': {
+      const b = ev(argAsts[1], C);
+      if (a === 0 && b === 0) mathErr();
+      const r = Math.hypot(a, b), t = fromRad(Math.atan2(b, a), C);
+      C.vars.X = round15(r); C.vars.Y = round15(t);
+      C.polar = { la: 'r', lb: 'θ', a: r, b: t };
+      return r;
+    }
+    case 'Rec': {
+      const b = ev(argAsts[1], C);
+      const x = a * trig('cos', b, C), y = a * trig('sin', b, C);
+      C.vars.X = round15(x); C.vars.Y = round15(y);
+      C.polar = { la: 'X', lb: 'Y', a: x, b: y };
+      return x;
+    }
+  }
+  synErr();
+}
+
+function tplEval(n, C) {
+  const s = n.s;
+  switch (n.k) {
+    case 'frac': { const a = ev(s[0], C), b = ev(s[1], C); if (b === 0) mathErr(); return a / b; }
+    case 'mixed': {
+      const w = ev(s[0], C), a = ev(s[1], C), b = ev(s[2], C);
+      if (b === 0) mathErr();
+      return w < 0 ? w - a / b : w + a / b;
+    }
+    case 'sqrt': { const a = ev(s[0], C); if (a < 0) mathErr(); return Math.sqrt(a); }
+    case 'root': {
+      const k = ev(s[0], C), a = ev(s[1], C);
+      if (k === 0) mathErr();
+      if (a < 0) { if (Number.isInteger(k) && Math.abs(k) % 2 === 1) return -Math.pow(-a, 1 / k); mathErr(); }
+      return Math.pow(a, 1 / k);
+    }
+    case 'logb': {
+      const b = ev(s[0], C), a = ev(s[1], C);
+      if (b <= 0 || b === 1 || a <= 0) mathErr();
+      return Math.log(a) / Math.log(b);
+    }
+    case 'abs': return Math.abs(ev(s[0], C));
+    case 'integ': {
+      const a = ev(s[1], C), b = ev(s[2], C);
+      C.flags.approx = true;
+      return integrate(x => ev(s[0], withVar(C, 'X', x)), a, b);
+    }
+    case 'deriv': {
+      const x0 = ev(s[1], C);
+      C.flags.approx = true;
+      return derivative(x => ev(s[0], withVar(C, 'X', x)), x0);
+    }
+    case 'sum': {
+      const a = ev(s[1], C), b = ev(s[2], C);
+      if (!Number.isInteger(a) || !Number.isInteger(b) || b < a || b - a > 1e6) mathErr();
+      let t = 0;
+      for (let x = a; x <= b; x++) t = chk(t + ev(s[0], withVar(C, 'X', x)));
+      return t;
+    }
+  }
+  synErr();
+}
+
+/* ---------- Numerik: integral (Gauss-Kronrod 15) & turunan ---------- */
+const XGK = [0.991455371120812639206854697526329, 0.949107912342758524526189684047851, 0.864864423359769072789712788640926,
+  0.741531185599394439863864773280788, 0.586087235467691130294144845693013, 0.405845151377397166906606412076961,
+  0.207784955007898467600689403773245, 0];
+const WGK = [0.022935322010529224963732008058970, 0.063092092629978553290700663189204, 0.104790010322250183839876322541518,
+  0.140653259715525918745189590510238, 0.169004726639267902826583426598550, 0.190350578064785409913256402421014,
+  0.204432940075298892414161999234649, 0.209482141084727828012999174891714];
+const WG = [0.129484966168869693270611432679082, 0.279705391489276667901467771423780, 0.381830050505118944950369775488975,
+  0.417959183673469387755102040816327];
+
+function gk15(f, a, b) {
+  const c = (a + b) / 2, h = (b - a) / 2;
+  const fc = f(c);
+  let k = fc * WGK[7], g = fc * WG[3];
+  for (let j = 0; j < 7; j++) {
+    const x = h * XGK[j];
+    const s = f(c - x) + f(c + x);
+    k += WGK[j] * s;
+    if (j % 2 === 1) g += WG[(j - 1) / 2] * s;
+  }
+  return { a, b, v: k * h, e: Math.abs((k - g) * h) };
+}
+function integrate(f, a, b) {
+  if (a === b) return 0;
+  const segs = [gk15(f, a, b)];
+  for (let it = 0; it < 400; it++) {
+    let tot = 0, err = 0;
+    for (const s of segs) { tot += s.v; err += s.e; }
+    if (!isFinite(tot)) mathErr();
+    if (err <= Math.max(1e-13, 1e-12 * Math.abs(tot))) return tot;
+    let mi = 0;
+    for (let i = 1; i < segs.length; i++) if (segs[i].e > segs[mi].e) mi = i;
+    const s = segs[mi], m = (s.a + s.b) / 2;
+    segs.splice(mi, 1, gk15(f, s.a, m), gk15(f, m, s.b));
+  }
+  return segs.reduce((t, s) => t + s.v, 0);
+}
+function derivative(f, x) {
+  const CON = 1.4, CON2 = CON * CON, NTAB = 10;
+  let h = 0.01 * Math.max(Math.abs(x), 0.01);
+  const a = Array.from({ length: NTAB }, () => []);
+  a[0][0] = (f(x + h) - f(x - h)) / (2 * h);
+  let err = Infinity, ans = a[0][0];
+  for (let i = 1; i < NTAB; i++) {
+    h /= CON;
+    a[0][i] = (f(x + h) - f(x - h)) / (2 * h);
+    let fac = CON2;
+    for (let j = 1; j <= i; j++) {
+      a[j][i] = (a[j - 1][i] * fac - a[j - 1][i - 1]) / (fac - 1);
+      fac *= CON2;
+      const e = Math.max(Math.abs(a[j][i] - a[j - 1][i]), Math.abs(a[j][i] - a[j - 1][i - 1]));
+      if (e <= err) { err = e; ans = a[j][i]; }
+    }
+    if (Math.abs(a[i][i] - a[i - 1][i - 1]) >= 2 * err) break;
+  }
+  if (!isFinite(ans)) mathErr();
+  if (Math.abs(ans) < 1e-12 * Math.max(1, Math.abs(f(x)))) ans = 0;
+  return ans;
+}
+
+/* ---------- SOLVE (Newton teredam) ---------- */
+function solveEq(ast, name, x0, C) {
+  const F = x => {
+    try {
+      const C2 = withVar(C, name, x);
+      if (ast.t === 'eq') { const l = ev(ast.l, C2), r = ev(ast.r, C2); return { d: l - r, s: Math.max(1, Math.abs(l), Math.abs(r)) }; }
+      const v = ev(ast, C2); return { d: v, s: Math.max(1, Math.abs(v)) };
+    } catch (e) { return { d: NaN, s: 1 }; }
+  };
+  let x = x0, fx = F(x);
+  if (!isFinite(fx.d)) {
+    // cari titik awal yang valid
+    for (const t of [1, -1, 0.5, 2, 10, -10, 100]) { const y = F(t); if (isFinite(y.d)) { x = t; fx = y; break; } }
+    if (!isFinite(fx.d)) throw new CalcError(E_SOLVE);
+  }
+  for (let it = 0; it < 300 && fx.d !== 0; it++) {
+    const h = Math.max(Math.abs(x) * 1e-7, 1e-9);
+    const d = (F(x + h).d - F(x - h).d) / (2 * h);
+    let step = (isFinite(d) && d !== 0) ? fx.d / d : (Math.abs(x) + 1) * 0.37;
+    let lam = 1, xn = x - step, fn = F(xn);
+    for (let k = 0; k < 50 && !(isFinite(fn.d) && Math.abs(fn.d) < Math.abs(fx.d)); k++) { lam /= 2; xn = x - lam * step; fn = F(xn); }
+    if (!(isFinite(fn.d) && Math.abs(fn.d) <= Math.abs(fx.d))) break;
+    const dx = Math.abs(xn - x);
+    x = xn; fx = fn;
+    if (dx <= 1e-15 * Math.max(1, Math.abs(x))) break;
+  }
+  if (!isFinite(fx.d) || Math.abs(fx.d) > 1e-9 * fx.s) throw new CalcError(E_SOLVE);
+  return { x: round15(x), lr: Math.abs(fx.d) < 1e-12 * fx.s ? 0 : round15(fx.d) };
+}
+
+/* ---------- STATISTIK ---------- */
+const STAT_TYPES = [
+  ['1var', '1-VAR'], ['lin', 'A+BX'], ['quad', '_+CX²'], ['ln', 'ln X'],
+  ['exp', 'e^X'], ['abx', 'A•B^X'], ['axb', 'A•X^B'], ['inv', '1/X'],
+];
+function statCompute(type, rows, freqOn) {
+  const two = type !== '1var';
+  const data = rows.filter(r => r && isFinite(r.x)).map(r => ({ x: r.x, y: two ? (r.y || 0) : 0, f: freqOn ? (r.f == null ? 1 : r.f) : 1 }));
+  const o = {};
+  let n = 0, sx = 0, sx2 = 0, sy = 0, sy2 = 0, sxy = 0, sx3 = 0, sx2y = 0, sx4 = 0;
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (const d of data) {
+    if (d.f < 0) return null;
+    const { x, y, f } = d;
+    n += f; sx += f * x; sx2 += f * x * x; sy += f * y; sy2 += f * y * y; sxy += f * x * y;
+    sx3 += f * x * x * x; sx2y += f * x * x * y; sx4 += f * x * x * x * x;
+    if (f > 0) { minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y); }
+  }
+  o.n = n; o['Σx'] = sx; o['Σx²'] = sx2;
+  if (n > 0) {
+    const mx = sx / n; let vx = 0;
+    for (const d of data) vx += d.f * (d.x - mx) ** 2;
+    o['x̄'] = mx; o['σx'] = Math.sqrt(vx / n); o['sx'] = n > 1 ? Math.sqrt(vx / (n - 1)) : null;
+    o.minX = minX; o.maxX = maxX;
+  }
+  if (!two) return o;
+  Object.assign(o, { 'Σy': sy, 'Σy²': sy2, 'Σxy': sxy, 'Σx³': sx3, 'Σx²y': sx2y, 'Σx⁴': sx4 });
+  if (n > 0) {
+    const my = sy / n; let vy = 0;
+    for (const d of data) vy += d.f * (d.y - my) ** 2;
+    o['ȳ'] = my; o['σy'] = Math.sqrt(vy / n); o['sy'] = n > 1 ? Math.sqrt(vy / (n - 1)) : null;
+    o.minY = minY; o.maxY = maxY;
+  }
+  if (type === 'quad') {
+    const M = [[n, sx, sx2, sy], [sx, sx2, sx3, sxy], [sx2, sx3, sx4, sx2y]];
+    const r = gaussSolve(M);
+    if (r) { o.A = r[0]; o.B = r[1]; o.C = r[2]; }
+    return o;
+  }
+  const gx = { lin: x => x, ln: x => Math.log(x), exp: x => x, abx: x => x, axb: x => Math.log(x), inv: x => 1 / x }[type];
+  const gy = { lin: y => y, ln: y => y, exp: y => Math.log(y), abx: y => Math.log(y), axb: y => Math.log(y), inv: y => y }[type];
+  let W = 0, mX = 0, mY = 0;
+  const T2 = [];
+  for (const d of data) { const X = gx(d.x), Y = gy(d.y); if (!isFinite(X) || !isFinite(Y)) return o; T2.push([X, Y, d.f]); W += d.f; mX += d.f * X; mY += d.f * Y; }
+  if (W <= 0) return o;
+  mX /= W; mY /= W;
+  let Sxx = 0, Sxy = 0, Syy = 0;
+  for (const [X, Y, f] of T2) { Sxx += f * (X - mX) ** 2; Sxy += f * (X - mX) * (Y - mY); Syy += f * (Y - mY) ** 2; }
+  if (Sxx === 0) return o;
+  const b = Sxy / Sxx, a = mY - b * mX;
+  o.r = Syy === 0 ? null : Sxy / Math.sqrt(Sxx * Syy);
+  if (type === 'exp') { o.A = Math.exp(a); o.B = b; }
+  else if (type === 'abx') { o.A = Math.exp(a); o.B = Math.exp(b); }
+  else if (type === 'axb') { o.A = Math.exp(a); o.B = b; }
+  else { o.A = a; o.B = b; }
+  return o;
+}
+function statEstimate(C, which, v) {
+  const s = C.stat ? C.stat() : null;
+  if (!s || s.A == null || s.B == null) mathErr();
+  const { A, B } = s, t = s.type;
+  if (which === 'y') {
+    switch (t) {
+      case 'lin': return A + B * v; case 'quad': return A + B * v + s.C * v * v;
+      case 'ln': if (v <= 0) mathErr(); return A + B * Math.log(v);
+      case 'exp': return A * Math.exp(B * v); case 'abx': return A * Math.pow(B, v);
+      case 'axb': return A * Math.pow(v, B); case 'inv': if (v === 0) mathErr(); return A + B / v;
+    }
+  }
+  if (t === 'quad') {
+    if (which === 'x') mathErr();
+    const c = s.C; if (c === 0) mathErr();
+    const D = B * B - 4 * c * (A - v); if (D < 0) mathErr();
+    return which === 'x1' ? (-B + Math.sqrt(D)) / (2 * c) : (-B - Math.sqrt(D)) / (2 * c);
+  }
+  if (which !== 'x') mathErr();
+  switch (t) {
+    case 'lin': if (B === 0) mathErr(); return (v - A) / B;
+    case 'ln': if (B === 0) mathErr(); return Math.exp((v - A) / B);
+    case 'exp': if (B === 0 || v / A <= 0) mathErr(); return Math.log(v / A) / B;
+    case 'abx': if (B <= 0 || B === 1 || v / A <= 0) mathErr(); return Math.log(v / A) / Math.log(B);
+    case 'axb': if (B === 0 || v / A < 0) mathErr(); return Math.pow(v / A, 1 / B);
+    case 'inv': if (v === A) mathErr(); return B / (v - A);
+  }
+  mathErr();
+}
+
+/* ---------- Persamaan ---------- */
+function gaussSolve(M) {
+  const n = M.length;
+  const A = M.map(r => r.slice());
+  for (let c = 0; c < n; c++) {
+    let p = c;
+    for (let r = c + 1; r < n; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+    if (Math.abs(A[p][c]) < 1e-14) return null;
+    [A[c], A[p]] = [A[p], A[c]];
+    for (let r = 0; r < n; r++) {
+      if (r === c) continue;
+      const f = A[r][c] / A[c][c];
+      for (let k = c; k <= n; k++) A[r][k] -= f * A[c][k];
+    }
+  }
+  return A.map((r, i) => r[n] / r[i]);
+}
+function rankOf(M, cols) {
+  const A = M.map(r => r.slice(0, cols));
+  let rank = 0;
+  for (let c = 0; c < cols && rank < A.length; c++) {
+    let p = rank;
+    for (let r = rank + 1; r < A.length; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+    if (Math.abs(A[p][c]) < 1e-12) continue;
+    [A[rank], A[p]] = [A[p], A[rank]];
+    for (let r = rank + 1; r < A.length; r++) { const f = A[r][c] / A[rank][c]; for (let k = c; k < cols; k++) A[r][k] -= f * A[rank][k]; }
+    rank++;
+  }
+  return rank;
+}
+// hasil: {ok:true, sols:[{label, re, im, html?}]} atau {msg}
+function solveLinear(M) {
+  const n = M.length;
+  const r = gaussSolve(M);
+  if (r) return { sols: r.map((v, i) => ({ label: ['X', 'Y', 'Z'][i], re: round15(v), im: 0 })) };
+  const ra = rankOf(M, n), rb = rankOf(M, n + 1);
+  return { msg: rb > ra ? 'No Solution' : 'Infinite Sol' };
+}
+function polyRealRoot(p) { // p: koef monic [1,b,c,d]
+  const f = x => ((x + p[1]) * x + p[2]) * x + p[3];
+  const R = 1 + Math.max(Math.abs(p[1]), Math.abs(p[2]), Math.abs(p[3]));
+  let lo = -R, hi = R;
+  for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (f(m) > 0) hi = m; else lo = m; }
+  let x = (lo + hi) / 2;
+  for (let i = 0; i < 6; i++) { const d = (3 * x + 2 * p[1]) * x + p[2]; if (d === 0) break; const nx = x - f(x) / d; if (!isFinite(nx)) break; x = nx; }
+  return x;
+}
+// akar kuadrat; coba bentuk eksak jika koefisien rasional
+function quadRoots(a, b, c) {
+  if (a === 0) mathErr();
+  const fa = toFrac(a, 12, 1e6), fb = toFrac(b, 12, 1e6), fc = toFrac(c, 12, 1e6);
+  if (fa && fb && fc) {
+    const L = [fa[1], fb[1], fc[1]].reduce((x, y) => x / gcd(x, y) * y);
+    let A = fa[0] * L / fa[1], B = fb[0] * L / fb[1], Cc = fc[0] * L / fc[1];
+    const g0 = gcd(gcd(A, B), Cc) || 1; A /= g0; B /= g0; Cc /= g0;
+    if (A < 0) { A = -A; B = -B; Cc = -Cc; }
+    const D = B * B - 4 * A * Cc;
+    if (Math.abs(D) < 1e15) {
+      let k = 1, m = Math.abs(D);
+      for (let i = 2; i * i <= m; i++) while (m % (i * i) === 0) { m /= i * i; k *= i; }
+      return { exact: true, A, B, D, k, m };
+    }
+  }
+  const D = b * b - 4 * a * c;
+  if (D >= 0) {
+    const q = -0.5 * (b + Math.sign(b || 1) * Math.sqrt(D));
+    let x1 = q / a, x2 = q === 0 ? 0 : c / q;
+    if (x1 < x2) [x1, x2] = [x2, x1];
+    return { exact: false, real: [x1, x2] };
+  }
+  return { exact: false, re: -b / (2 * a), im: Math.sqrt(-D) / (2 * a) };
+}
+
+/* ---------- Format hasil ---------- */
+const MINUS = '−';
+const fracH = (n, d) => `<span class="frac"><span class="n">${n}</span><span class="d">${d}</span></span>`;
+const sqrtH = x => `<span class="sqrt"><span class="sg"></span><span class="rad">${x}</span></span>`;
+const negS = s => String(s).replace(/^-/, MINUS);
+
+function sciHtml(x, n, strip) {
+  let [m, e] = x.toExponential(n - 1).split('e');
+  if (strip && m.includes('.')) m = m.replace(/0+$/, '').replace(/\.$/, '');
+  return `${negS(m)}<span class="x10">×10</span><span class="pw">${negS(String(parseInt(e, 10)))}</span>`;
+}
+function decHtml(x, setup) {
+  if (setup.disp === 'fix') {
+    if (Math.abs(x) >= 1e10) return sciHtml(x, 10, true);
+    return negS(x.toFixed(setup.dispN));
+  }
+  if (setup.disp === 'sci') return sciHtml(x, setup.dispN || 10, false);
+  if (x === 0) return '0';
+  const ax = Math.abs(x), lo = setup.dispN === 2 ? 1e-9 : 1e-2;
+  if (ax >= 9999999999.5 || ax < lo) return sciHtml(x, 10, true);
+  const e = Math.floor(Math.log10(ax));
+  const d = Math.min(20, e >= 0 ? Math.max(0, 9 - e) : 9);
+  let s = x.toFixed(d);
+  if (s.includes('.')) s = s.replace(/0+$/, '').replace(/\.$/, '');
+  return negS(s);
+}
+function engHtml(x, off) {
+  if (x === 0) return '0';
+  const e = parseInt(x.toExponential(9).split('e')[1], 10);
+  const E = e - (((e % 3) + 3) % 3) + 3 * off;
+  let m = x / Math.pow(10, E);
+  let s = parseFloat(m.toPrecision(10)).toString();
+  if (/e/.test(s)) s = m.toFixed(0);
+  return `${negS(s)}<span class="x10">×10</span><span class="pw">${negS(String(E))}</span>`;
+}
+function dmsHtml(x) {
+  const sg = x < 0 ? MINUS : ''; let v = Math.abs(x);
+  let d = Math.floor(v), mm = (v - d) * 60, m = Math.floor(mm), s = Math.round((mm - m) * 60 * 100) / 100;
+  if (s >= 60) { s -= 60; m++; } if (m >= 60) { m -= 60; d++; }
+  return `${sg}${d}°${m}′${parseFloat(s.toFixed(2))}″`;
+}
+function fracHtml(n, d, setup) {
+  const sg = n < 0 ? MINUS : ''; n = Math.abs(n);
+  if (setup.frac === 'ab' && n > d) {
+    const w = Math.floor(n / d), r = n % d;
+    return `${sg}${w}${fracH(r, d)}`;
+  }
+  return sg + fracH(n, d);
+}
+function surdOf(x) {
+  const y = round15(x * x);
+  const f = toFrac(y, 9, 99999);
+  if (!f || f[0] <= 0) return null;
+  const [p, q] = f;
+  let N = p * q; if (N > 1e9) return null;
+  let k = 1, m = N;
+  for (let i = 2; i * i <= m; i++) while (m % (i * i) === 0) { m /= i * i; k *= i; }
+  if (m === 1) return null;
+  const g = gcd(k, q); k /= g; const c = q / g;
+  if (k > 99 || m > 999 || c > 999) return null;
+  return { sg: x < 0 ? -1 : 1, k, m, c };
+}
+function surdHtml(k, m, c, sign) {
+  const top = `${k === 1 ? '' : k}${sqrtH(m)}`;
+  return (sign < 0 ? MINUS : '') + (c === 1 ? top : fracH(top, c));
+}
+function naturalHtml(x, setup) {
+  if (Number.isInteger(x) && Math.abs(x) < 1e10) return null;
+  const f = toFrac(x);
+  if (f) return fracHtml(f[0], f[1], setup);
+  const s = surdOf(x);
+  if (s) return surdHtml(s.k, s.m, s.c, s.sg);
+  const z = round15(x / Math.PI), fp = toFrac(z, 6, 999);
+  if (fp && Math.abs(fp[0]) <= 999) {
+    const a = Math.abs(fp[0]), sg = fp[0] < 0 ? MINUS : '';
+    const top = `${a === 1 ? '' : a}π`;
+    return sg + (fp[1] === 1 ? top : fracH(top, fp[1]));
+  }
+  return null;
+}
+// o: {decimal, approx, eng, dms}
+function formatValue(x, setup, o = {}) {
+  x = round15(x); if (x === 0) x = 0;
+  if (o.dms) return { html: dmsHtml(x), natural: false };
+  if (o.eng != null) return { html: engHtml(x, o.eng), natural: false };
+  if (setup.io === 'math' && !o.decimal && !o.approx) {
+    const h = naturalHtml(x, setup);
+    if (h) return { html: h, natural: true };
+  }
+  return { html: decHtml(x, setup), natural: false };
+}
+function baseHtml(v, base) {
+  switch (base) {
+    case 'DEC': return negS(String(v));
+    case 'HEX': return (v >>> 0).toString(16).toUpperCase().padStart(8, '0');
+    case 'OCT': return (v >>> 0).toString(8).padStart(11, '0');
+    case 'BIN': if (v < -32768 || v > 32767) mathErr(); return ((v & 0xFFFF) >>> 0).toString(2).padStart(16, '0');
+  }
+}
+function complexHtml(re, im, setup) {
+  re = round15(re); im = round15(im);
+  if (im === 0) return formatValue(re, setup).html;
+  const ih = formatValue(Math.abs(im), setup).html;
+  const ipart = (ih === '1' ? '' : ih) + '<i class="im">i</i>';
+  if (re === 0) return (im < 0 ? MINUS : '') + ipart;
+  return formatValue(re, setup).html + (im < 0 ? ` ${MINUS} ` : ' + ') + ipart;
+}
+// akar kuadrat eksak → html utk X1/X2
+function quadExactHtml(q, which, setup) {
+  const { A, B, D, k, m } = q, den = 2 * A, sgn = which === 1 ? 1 : -1;
+  if (D >= 0 && m === 1) { const v = (-B + sgn * k) / den; return formatValue(v, setup).html; }
+  if (D === 0) return formatValue(-B / den, setup).html;
+  if (D > 0) {
+    let g = gcd(gcd(B, k), den); let P = -B / g, K = k / g, Q = den / g;
+    const rad = `${K === 1 ? '' : K}${sqrtH(m)}`;
+    let num;
+    if (P === 0) num = (sgn < 0 ? MINUS : '') + rad;
+    else num = `${negS(P)} ${sgn > 0 ? '+' : MINUS} ${rad}`;
+    return Q === 1 ? num : fracH(num, Q);
+  }
+  // kompleks
+  const reH = B === 0 ? '' : formatValue(-B / den, setup).html;
+  let g = gcd(k, den), K = k / g, Q = den / g;
+  const imAbs = m === 1 ? formatValue(k / den, setup).html : (Q === 1 ? `${K === 1 ? '' : K}${sqrtH(m)}` : fracH(`${K === 1 ? '' : K}${sqrtH(m)}`, Q));
+  const ipart = (imAbs === '1' ? '' : imAbs) + '<i class="im">i</i>';
+  if (!reH) return (sgn < 0 ? MINUS : '') + ipart;
+  return `${reH} ${sgn > 0 ? '+' : MINUS} ${ipart}`;
+}
+
+if (typeof module !== 'undefined') module.exports = {
+  CalcError, Editor, T, mkTpl, clone, parseTree, ev, formatValue, round15, toFrac, solveEq, statCompute,
+  solveLinear, quadRoots, quadExactHtml, polyRealRoot, complexHtml, baseHtml, integrate, derivative, CONSTS, CONVS,
+};
+
+'use strict';
+/* =====================================================================
+   UI — tampilan LCD, keypad, mode & menu
+   ===================================================================== */
+const $ = s => document.querySelector(s);
+const STORE = 'rmd_calc_v1';
+const DEF_SETUP = { io: 'math', angle: 'deg', disp: 'norm', dispN: 1, frac: 'dc', freq: false, vib: true };
+const VARS0 = () => ({ A: 0, B: 0, C: 0, D: 0, E: 0, F: 0, X: 0, Y: 0, M: 0 });
+
+const S = {
+  on: true, shift: false, alpha: false, hyp: false, pend: null,
+  mode: 'COMP', screen: 'calc', base: 'DEC',
+  ed: new Editor(), showRes: false, res: null, err: null, top: null, scrollX: 0,
+  hist: [], hi: -1,
+  vars: VARS0(), ans: 0, setup: Object.assign({}, DEF_SETUP),
+  menu: null, prompt: null, calcRun: null, solveRes: null,
+  stat: { type: '1var', rows: [], r: 0, c: 0, top: 0, ed: null },
+  eqn: { type: 0, coef: [], r: 0, c: 0, ed: null, sol: null, si: 0 },
+  table: { ed: new Editor(), start: 1, end: 5, step: 1, rows: [], sel: 0, col: 1, top: 0 },
+};
+
+/* ---------- Simpan / muat ---------- */
+function save() {
+  try {
+    localStorage.setItem(STORE, JSON.stringify({
+      setup: S.setup, vars: S.vars, ans: S.ans, mode: S.mode, base: S.base,
+      stat: { type: S.stat.type, rows: S.stat.rows },
+      eqn: { type: S.eqn.type, coef: S.eqn.coef },
+      table: { tree: S.table.ed.root, start: S.table.start, end: S.table.end, step: S.table.step },
+    }));
+  } catch (e) { /* storage tidak tersedia */ }
+}
+function load() {
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) { d = null; }
+  if (!d) return;
+  Object.assign(S.setup, d.setup || {});
+  Object.assign(S.vars, d.vars || {});
+  S.ans = typeof d.ans === 'number' ? d.ans : 0;
+  S.mode = ['COMP', 'STAT', 'BASE', 'EQN', 'TABLE'].includes(d.mode) ? d.mode : 'COMP';
+  S.base = d.base || 'DEC';
+  if (d.stat) { S.stat.type = d.stat.type || '1var'; S.stat.rows = Array.isArray(d.stat.rows) ? d.stat.rows : []; }
+  if (d.eqn && d.eqn.type) { S.eqn.type = d.eqn.type; S.eqn.coef = d.eqn.coef; }
+  if (d.table) {
+    if (Array.isArray(d.table.tree)) S.table.ed.set(d.table.tree);
+    S.table.start = d.table.start ?? 1; S.table.end = d.table.end ?? 5; S.table.step = d.table.step ?? 1;
+  }
+  S.screen = homeScreen();
+  if (S.mode === 'EQN' && !S.eqn.type) openEqnTypeMenu();
+}
+function homeScreen() { return S.mode === 'EQN' ? 'eqnEdit' : S.mode === 'TABLE' ? 'tableF' : 'calc'; }
+
+/* ---------- Konteks evaluasi ---------- */
+function statNow() {
+  if (S.mode !== 'STAT') return null;
+  const o = statCompute(S.stat.type, S.stat.rows, S.setup.freq);
+  if (o) o.type = S.stat.type;
+  return o;
+}
+function ctx() {
+  return { vars: S.vars, ans: S.ans, angle: S.setup.angle, base: S.mode === 'BASE' ? S.base : false, over: {}, flags: {}, setup: S.setup, stat: statNow };
+}
+const baseFlag = () => (S.mode === 'BASE' ? S.base : false);
+
+/* ---------- Render pohon ekspresi ---------- */
+const CUR = '<span class="cur"></span>';
+const SUPH = t => `<span class="pw">${t}</span>`;
+const FNAME = {
+  sin: 'sin', cos: 'cos', tan: 'tan', asin: 'sin' + SUPH('−1'), acos: 'cos' + SUPH('−1'), atan: 'tan' + SUPH('−1'),
+  sinh: 'sinh', cosh: 'cosh', tanh: 'tanh', asinh: 'sinh' + SUPH('−1'), acosh: 'cosh' + SUPH('−1'), atanh: 'tanh' + SUPH('−1'),
+  log: 'log', ln: 'ln', Pol: 'Pol', Rec: 'Rec', Rnd: 'Rnd', Not: 'Not', Neg: 'Neg',
+};
+const TOKH = {
+  '+': '<span class="op">+</span>', '-': '<span class="op">−</span>', '*': '<span class="op">×</span>', '/': '<span class="op">÷</span>',
+  neg: '−', '(': '(', ')': ')', ',': ',', '=': '<span class="op">=</span>', '.': '.',
+  E: '<span class="x10">×10</span>', pi: 'π', e: 'e', ran: 'Ran#', ans: 'Ans',
+  sq: SUPH('2'), cube: SUPH('3'), inv: SUPH('−1'), fact: '!', pct: '%', dms: '°',
+  degm: '°', radm: SUPH('r'), gradm: SUPH('g'), xhat: 'x̂', yhat: 'ŷ', x1hat: 'x̂₁', x2hat: 'x̂₂',
+  P: '<b class="kw">P</b>', C: '<b class="kw">C</b>',
+  and: '<span class="kw">and</span>', or: '<span class="kw">or</span>', xor: '<span class="kw">xor</span>', xnor: '<span class="kw">xnor</span>',
+};
+function tokHtml(v) {
+  if (v in TOKH) return TOKH[v];
+  if (/^[0-9]$/.test(v)) return v;
+  if (v.startsWith('fn:')) return `<span class="fn">${FNAME[v.slice(3)] || v.slice(3)}(</span>`;
+  if (v.startsWith('hx:')) return v.slice(3);
+  if (v.startsWith('var:')) return `<span class="vr">${v.slice(4)}</span>`;
+  if (v.startsWith('const:')) { const c = constByCode(v.slice(6)); return `<i>${c ? c[1] : '?'}</i>`; }
+  if (v.startsWith('st:')) return v.slice(3);
+  if (v.startsWith('conv:')) { const c = convByCode(v.slice(5)); return `<span class="kw">${c ? c[1] : '?'}</span>`; }
+  return v;
+}
+function rl(list, cur, isRoot) {
+  const act = !!cur && cur.arr === list;
+  if (!list.length) return isRoot ? (act ? CUR : '') : `<span class="ph${act ? ' act' : ''}"></span>`;
+  let h = '';
+  for (let i = 0; i < list.length; i++) { if (act && cur.i === i) h += CUR; h += rn(list[i], cur); }
+  if (act && cur.i === list.length) h += CUR;
+  return h;
+}
+function rn(n, cur) {
+  if (!n.s) return tokHtml(n.v);
+  const s = n.s.map(x => rl(x, cur));
+  switch (n.k) {
+    case 'frac': return `<span class="frac"><span class="n">${s[0]}</span><span class="d">${s[1]}</span></span>`;
+    case 'mixed': return `${s[0]}<span class="frac"><span class="n">${s[1]}</span><span class="d">${s[2]}</span></span>`;
+    case 'sqrt': return `<span class="sqrt"><span class="sg"></span><span class="rad">${s[0]}</span></span>`;
+    case 'root': return `<span class="root"><span class="ri">${s[0]}</span><span class="sqrt"><span class="sg"></span><span class="rad">${s[1]}</span></span></span>`;
+    case 'pow': return `<span class="pw">${s[0]}</span>`;
+    case 'logb': return `log<span class="lb">${s[0]}</span>(${s[1]})`;
+    case 'abs': return `<span class="abs">${s[0]}</span>`;
+    case 'integ': return `<span class="int"><span class="isg">∫</span><span class="lim"><span>${s[2]}</span><span>${s[1]}</span></span><span class="sl">${s[0]}</span><span class="dx">dx</span></span>`;
+    case 'deriv': return `<span class="frac"><span class="n">d</span><span class="d">dx</span></span>(${s[0]})<span class="at">|<span class="lo">x=${s[1]}</span></span>`;
+    case 'sum': return `<span class="sum"><span class="lim2"><span>${s[2]}</span><span class="sg2">Σ</span><span>x=${s[1]}</span></span><span class="sl">(${s[0]})</span></span>`;
+  }
+  return '';
+}
+
+/* ---------- Pemetaan tombol → token ---------- */
+const TOK_KEYS = {
+  dot: '.', plus: '+', minus: '-', mul: '*', div: '/', lp: '(', rp: ')',
+  neg: 'neg', exp: 'E', 'S:exp': 'pi', 'A:exp': 'e', ans: 'ans', 'S:dot': 'ran', 'S:0': 'fn:Rnd',
+  'S:lp': 'pct', 'S:rp': ',', 'S:mul': 'P', 'S:div': 'C', 'S:plus': 'fn:Pol', 'S:minus': 'fn:Rec',
+  sin: 'fn:sin', cos: 'fn:cos', tan: 'fn:tan', 'S:sin': 'fn:asin', 'S:cos': 'fn:acos', 'S:tan': 'fn:atan',
+  log: 'fn:log', ln: 'fn:ln', sq: 'sq', 'S:sq': 'cube', inv: 'inv', 'S:inv': 'fact', dms: 'dms',
+  'A:neg': 'var:A', 'A:dms': 'var:B', 'A:hyp': 'var:C', 'A:sin': 'var:D', 'A:cos': 'var:E', 'A:tan': 'var:F',
+  'A:rp': 'var:X', 'A:sd': 'var:Y', 'A:mplus': 'var:M', 'A:calc': '=',
+};
+const TPL_KEYS = { frac: 'frac', 'S:frac': 'mixed', sqrt: 'sqrt', pow: 'pow', 'S:pow': 'root', logb: 'logb', 'S:logb': 'sum', integ: 'integ', 'S:integ': 'deriv', 'S:hyp': 'abs' };
+const VAR_KEY = { neg: 'A', dms: 'B', hyp: 'C', sin: 'D', cos: 'E', tan: 'F', rp: 'X', sd: 'Y', mplus: 'M' };
+const BASE_SW = { sq: 'DEC', pow: 'HEX', log: 'BIN', ln: 'OCT' };
+const BASE_LBL = { DEC: 'Dec', HEX: 'Hex', BIN: 'Bin', OCT: 'Oct' };
+
+function nodesForKey(key) {
+  if (/^[0-9]$/.test(key)) {
+    if (S.mode === 'BASE' && parseInt(key, 10) >= RADIX[S.base]) return 'ignore';
+    return [T(key)];
+  }
+  if (S.mode === 'BASE') {
+    const hx = { neg: 'A', dms: 'B', hyp: 'C', sin: 'D', cos: 'E', tan: 'F' }[key];
+    if (hx) return S.base === 'HEX' ? [T('hx:' + hx)] : 'ignore';
+    const ok = { plus: '+', minus: '-', mul: '*', div: '/', lp: '(', rp: ')', ans: 'ans' };
+    if (ok[key]) return [T(ok[key])];
+    const v = TOK_KEYS[key];
+    if (v && v.startsWith('var:')) return [T(v)];
+    return null;
+  }
+  if (S.hyp && /^(S:)?(sin|cos|tan)$/.test(key)) {
+    S.hyp = false;
+    const inv = key.startsWith('S:'), f = key.replace('S:', '');
+    return [T('fn:' + (inv ? 'a' : '') + f + 'h')];
+  }
+  if (TOK_KEYS[key]) return [T(TOK_KEYS[key])];
+  if (TPL_KEYS[key]) return [mkTpl(TPL_KEYS[key])];
+  if (key === 'S:sqrt') { const r = mkTpl('root'); r.s[0] = [T('3')]; return [r]; }
+  if (key === 'S:log') return [T('1'), T('0'), mkTpl('pow')];
+  if (key === 'S:ln') return [T('e'), mkTpl('pow')];
+  return null;
+}
+function isOpStart(n) {
+  if (n.s) return n.k === 'pow';
+  return ['+', '-', '*', '/', 'P', 'C', 'and', 'or', 'xor', 'xnor'].includes(n.v) || isPostfixTok(n);
+}
+function insertNodes(ed, nodes, isMain) {
+  if (isMain && S.showRes) {
+    const opStart = isOpStart(nodes[0]);
+    S.showRes = false; S.calcRun = null; S.top = null;
+    ed.clear();
+    if (opStart) ed.insert(T('ans'));
+  }
+  ed.insertMany(nodes);
+  if (isMain) S.hi = -1;
+}
+function activeEd() {
+  switch (S.screen) {
+    case 'calc': return { ed: S.ed, main: true };
+    case 'prompt': return { ed: S.prompt.ed };
+    case 'statEdit': if (!S.stat.ed) S.stat.ed = new Editor(); return { ed: S.stat.ed };
+    case 'eqnEdit': if (!S.eqn.ed) S.eqn.ed = new Editor(); return { ed: S.eqn.ed };
+    case 'tableF': return { ed: S.table.ed };
+  }
+  return null;
+}
+function insertTok(v) { const a = activeEd(); if (a) insertNodes(a.ed, [T(v)], a.main); }
+// tombol edit umum untuk editor non-utama. return true jika dipakai
+function edKey(ed, key) {
+  switch (key) {
+    case 'left': ed.left(); return true;
+    case 'right': ed.right(); return true;
+    case 'up': ed.vert(-1); return true;
+    case 'down': ed.vert(1); return true;
+    case 'del': ed.del(); return true;
+    case 'hyp': S.hyp = !S.hyp; return true;
+  }
+  const nodes = nodesForKey(key);
+  if (nodes === 'ignore') return true;
+  if (nodes) { ed.insertMany(nodes); return true; }
+  return false;
+}
+
+/* ---------- Penekanan tombol ---------- */
+function press(id, isRepeat) {
+  if (!isRepeat && S.setup.vib && navigator.vibrate) { try { navigator.vibrate(8); } catch (e) { /* abaikan */ } }
+  if (!S.on) { if (id === 'on') { S.on = true; resetToHome(); render(); } return; }
+  if (id === 'shift') { S.shift = !S.shift; S.alpha = false; render(); return; }
+  if (id === 'alpha') { S.alpha = !S.alpha; S.shift = false; render(); return; }
+  const key = (S.shift ? 'S:' : S.alpha ? 'A:' : '') + id;
+  S.shift = false; S.alpha = false;
+  try { dispatch(key); }
+  catch (e) {
+    if (e instanceof CalcError) S.err = e.message;
+    else { console.error(e); S.err = E_MATH; }
+  }
+  render();
+  save();
+}
+function resetToHome() {
+  S.menu = null; S.prompt = null; S.err = null; S.hyp = false; S.pend = null; S.calcRun = null;
+  S.screen = homeScreen();
+  S.showRes = false; S.top = null;
+  if (S.screen === 'calc') S.ed.clear();
+  S.stat.ed = null; S.eqn.ed = null;
+  if (S.mode === 'EQN' && !S.eqn.type) openEqnTypeMenu();
+}
+function dispatch(key) {
+  if (key === 'on') { resetToHome(); return; }
+  if (key === 'S:ac') { S.on = false; return; }
+  if (S.err) return errKey(key);
+  if (S.menu) return menuKey(key);
+  if (key === 'mode') return openModeMenu();
+  if (key === 'S:mode') return openSetup(0);
+  if (key === 'S:9') return openClr();
+  if ((key === 'S:7' || key === 'S:8' || key === 'S:ans') && S.mode !== 'BASE' && activeEd()) {
+    if (key === 'S:7') return openConst();
+    if (key === 'S:8') return openConv();
+    return openDrg();
+  }
+  switch (S.screen) {
+    case 'calc': return calcKey(key);
+    case 'prompt': return promptKey(key);
+    case 'solve': return solveKey(key);
+    case 'statEdit': return statKey(key);
+    case 'eqnEdit': return eqnKey(key);
+    case 'eqnRes': return eqnResKey(key);
+    case 'tableF': return tableFKey(key);
+    case 'tableView': return tableViewKey(key);
+  }
+}
+function errKey(key) {
+  if (key === 'ac') {
+    S.err = null;
+    if (S.screen === 'calc') { S.ed.clear(); S.showRes = false; S.calcRun = null; }
+    if (S.screen === 'solve') { S.screen = 'calc'; S.showRes = false; }
+    return;
+  }
+  if (key === 'left' || key === 'right') {
+    S.err = null;
+    if (S.screen === 'solve') S.screen = 'calc';
+    if (S.screen === 'calc') { S.showRes = false; S.top = null; S.calcRun = null; S.ed.set(S.ed.root, key === 'right'); }
+  }
+}
+
+/* ---------- Layar hitung (COMP / STAT / BASE-N) ---------- */
+function calcKey(key) {
+  if (S.pend) {
+    const p = S.pend; S.pend = null;
+    const vn = VAR_KEY[key.replace(/^A:/, '')];
+    if (vn) return p === 'sto' ? doSto(vn) : doRcl(vn);
+  }
+  switch (key) {
+    case 'ac': S.ed.clear(); S.showRes = false; S.calcRun = null; S.hyp = false; S.top = null; S.hi = -1; return;
+    case 'eq': return doEquals();
+    case 'del': if (S.showRes) editFromRes(true); S.ed.del(); return;
+    case 'left': if (S.showRes) return editFromRes(true); S.ed.left(); return;
+    case 'right': if (S.showRes) return editFromRes(false); S.ed.right(); return;
+    case 'up': if (S.showRes || S.ed.isEmpty()) return histMove(-1); S.ed.vert(-1); return;
+    case 'down': if (S.showRes) return histMove(1); S.ed.vert(1); return;
+    case 'hyp': if (S.mode !== 'BASE') S.hyp = !S.hyp; else insertNodesKey(key); return;
+    case 'rcl': S.pend = 'rcl'; return;
+    case 'S:rcl': S.pend = 'sto'; return;
+    case 'mplus': if (S.mode !== 'BASE') doMplus(1); return;
+    case 'S:mplus': if (S.mode !== 'BASE') doMplus(-1); return;
+    case 'calc': if (S.mode !== 'BASE') startCalc(false); return;
+    case 'S:calc': if (S.mode === 'COMP') startCalc(true); return;
+    case 'sd': return toggleSD();
+    case 'S:sd': if (S.showRes && S.res && !S.res.base) { S.res.mixed = !(S.res.mixed ?? (S.setup.frac === 'ab')); S.res.alt = false; } return;
+    case 'eng': return engKey(-1);
+    case 'S:eng': return engKey(1);
+    case 'S:1': if (S.mode === 'STAT') openStatMenu(); return;
+    case 'S:3': if (S.mode === 'BASE') openLogicMenu(); return;
+  }
+  if (S.mode === 'BASE' && BASE_SW[key]) return setBase(BASE_SW[key]);
+  if (key === 'dms' && S.showRes && S.res && !S.res.base && !S.res.polar) { S.res.dms = !S.res.dms; S.res.eng = null; return; }
+  if (key === 'S:dms') { if (S.showRes && S.res) { S.res.dms = false; S.res.alt = true; } return; }
+  insertNodesKey(key);
+}
+function insertNodesKey(key) {
+  const nodes = nodesForKey(key);
+  if (!nodes || nodes === 'ignore') return;
+  insertNodes(S.ed, nodes, true);
+}
+function editFromRes(atEnd) {
+  S.showRes = false; S.top = null; S.calcRun = null;
+  S.ed.set(S.ed.root, !atEnd);
+}
+function histMove(d) {
+  if (!S.hist.length) return;
+  if (!S.showRes) S.hi = S.hist.length - 1;
+  else { const n = S.hi + d; if (n < 0 || n >= S.hist.length) return; S.hi = n; }
+  const h = S.hist[S.hi];
+  S.ed.set(clone(h.tree));
+  S.res = Object.assign({}, h.res);
+  S.showRes = true; S.top = null; S.calcRun = null;
+}
+function doEquals() {
+  if (S.calcRun && S.calcRun.done && S.showRes) return startCalc(false, S.calcRun.tree);
+  if (S.ed.isEmpty()) return;
+  S.calcRun = null;
+  const ast = parseTree(S.ed.root, baseFlag());
+  if (ast.t === 'eq') synErr();
+  const C = ctx();
+  setResult(ev(ast, C), C, ast);
+}
+function setResult(v, C, ast, noHist) {
+  if (C.base) { v = intChk(v); baseHtml(v, S.base); }
+  else v = round15(chk(v));
+  S.ans = v;
+  const polar = ast && ast.t === 'fn' && (ast.f === 'Pol' || ast.f === 'Rec') ? C.polar : null;
+  S.res = { v, approx: !!C.flags.approx, polar, alt: false, eng: null, dms: false, mixed: null, base: !!C.base };
+  S.showRes = true; S.top = null;
+  if (!noHist) {
+    S.hist.push({ tree: clone(S.ed.root), res: Object.assign({}, S.res) });
+    if (S.hist.length > 30) S.hist.shift();
+    S.hi = S.hist.length - 1;
+  }
+}
+function valueForStore() {
+  if (!S.showRes && !S.ed.isEmpty()) { doEquals(); return { v: S.ans, fromExpr: true }; }
+  return { v: S.ans, fromExpr: false };
+}
+function doSto(vn) {
+  const r = valueForStore();
+  S.vars[vn] = r.v;
+  if (!r.fromExpr) { S.res = { v: r.v, approx: false, alt: false, eng: null, dms: false, base: S.mode === 'BASE' }; }
+  S.showRes = true;
+  S.top = (r.fromExpr ? rl(S.ed.root, null, true) : 'Ans') + `<span class="kw">→${vn}</span>`;
+}
+function doRcl(vn) {
+  const v = S.vars[vn] || 0;
+  if (S.mode === 'BASE') baseHtml(intChk(v), S.base);
+  S.res = { v: S.mode === 'BASE' ? intChk(v) : v, approx: false, alt: false, eng: null, dms: false, base: S.mode === 'BASE' };
+  S.showRes = true; S.top = `${vn}=`;
+}
+function doMplus(sign) {
+  const r = valueForStore();
+  S.vars.M = round15(S.vars.M + sign * r.v);
+  if (!r.fromExpr) S.res = { v: r.v, approx: false, alt: false, eng: null, dms: false };
+  S.showRes = true;
+  S.top = (r.fromExpr ? rl(S.ed.root, null, true) : 'Ans') + `<span class="kw">${sign > 0 ? 'M+' : 'M−'}</span>`;
+}
+function toggleSD() {
+  if (S.mode === 'BASE') return;
+  if (!S.showRes) { if (S.ed.isEmpty()) return; doEquals(); if (S.res) S.res.alt = true; return; }
+  if (S.res.polar) return;
+  S.res.alt = !S.res.alt; S.res.eng = null; S.res.dms = false;
+}
+function engKey(d) {
+  if (!S.showRes || !S.res || S.res.base || S.res.polar) return;
+  S.res.dms = false;
+  S.res.eng = S.res.eng == null ? (d > 0 ? 1 : 0) : S.res.eng + d;
+}
+function setBase(b) {
+  if (S.showRes && S.res && S.res.base) baseHtml(S.res.v, b);
+  S.base = b;
+}
+
+/* ---------- CALC & SOLVE ---------- */
+function astVars(n, out, bound) {
+  if (!n || typeof n !== 'object') return out;
+  if (n.t === 'val' && n.v.startsWith('var:')) { const v = n.v.slice(4); if (!bound.has(v) && !out.includes(v)) out.push(v); return out; }
+  if (n.t === 'tpl' && (n.k === 'integ' || n.k === 'deriv' || n.k === 'sum')) {
+    astVars(n.s[0], out, new Set([...bound, 'X']));
+    n.s.slice(1).forEach(x => astVars(x, out, bound));
+    return out;
+  }
+  ['l', 'r', 'a', 'b'].forEach(k => n[k] && astVars(n[k], out, bound));
+  (n.args || []).forEach(x => astVars(x, out, bound));
+  if (n.t === 'tpl') n.s.forEach(x => astVars(x, out, bound));
+  return out;
+}
+function startCalc(solve, treeOverride) {
+  const tree = treeOverride ? clone(treeOverride) : clone(S.ed.root);
+  if (!tree.length) return;
+  const ast = parseTree(tree, false);
+  let assignVar = null, vars;
+  if (solve) {
+    vars = astVars(ast, [], new Set());
+    if (!vars.length) synErr();
+    const target = vars.includes('X') ? 'X' : vars[0];
+    vars = vars.filter(v => v !== target).concat([target]);
+    S.calcRun = { tree, ast, solve, target, vars, i: 0, done: false };
+  } else {
+    if (ast.t === 'eq') {
+      if (ast.l.t === 'val' && ast.l.v.startsWith('var:')) assignVar = ast.l.v.slice(4); else synErr();
+      vars = astVars(ast.r, [], new Set());
+    } else vars = astVars(ast, [], new Set());
+    S.calcRun = { tree, ast, solve, assignVar, vars, i: 0, done: false };
+  }
+  S.showRes = false; S.top = null;
+  S.ed.set(clone(tree));
+  nextCalcPrompt();
+}
+function nextCalcPrompt() {
+  const R = S.calcRun;
+  if (!R) return;
+  if (R.i < R.vars.length) {
+    const vn = R.vars[R.i];
+    openPrompt(`${vn}?`, S.vars[vn], v => { S.vars[vn] = v; R.i++; nextCalcPrompt(); },
+      () => { S.calcRun = null; S.showRes = false; S.ed.set(clone(R.tree)); });
+    return;
+  }
+  S.screen = 'calc';
+  S.ed.set(clone(R.tree));
+  const C = ctx();
+  if (R.solve) {
+    const r = solveEq(R.ast, R.target, S.vars[R.target], C);
+    S.vars[R.target] = r.x;
+    S.solveRes = { tree: R.tree, name: R.target, x: r.x, lr: r.lr };
+    S.screen = 'solve';
+    return;
+  }
+  let v;
+  if (R.assignVar) { v = ev(R.ast.r, C); S.vars[R.assignVar] = round15(chk(v)); }
+  else v = ev(R.ast, C);
+  setResult(v, C, R.ast);
+  R.done = true;
+  S.calcRun = R;
+}
+function solveKey(key) {
+  const R = S.solveRes;
+  if (key === 'eq') { S.screen = 'calc'; S.ed.set(clone(R.tree)); return startCalc(true, R.tree); }
+  if (key === 'ac' || key === 'left' || key === 'right') {
+    S.screen = 'calc'; S.showRes = false; S.calcRun = null;
+    S.ed.set(clone(R.tree), key === 'right');
+    if (key === 'ac') S.ed.clear();
+  }
+}
+
+/* ---------- Prompt input nilai ---------- */
+function openPrompt(label, cur, onOk, onCancel) {
+  S.prompt = { label, cur, ed: new Editor(), onOk, onCancel, back: S.screen === 'prompt' ? (S.prompt ? S.prompt.back : homeScreen()) : S.screen };
+  S.screen = 'prompt';
+}
+function promptKey(key) {
+  const P = S.prompt;
+  if (key === 'ac') { S.prompt = null; S.screen = P.back; if (P.onCancel) P.onCancel(); return; }
+  if (key === 'eq') {
+    let v;
+    if (P.ed.isEmpty()) { if (P.cur == null) return; v = P.cur; }
+    else {
+      const C = ctx();
+      v = ev(parseTree(P.ed.root, baseFlag()), C);
+      v = C.base ? intChk(v) : round15(chk(v));
+    }
+    S.prompt = null; S.screen = P.back;
+    P.onOk(v);
+    return;
+  }
+  edKey(P.ed, key);
+}
+
+/* ---------- Menu ---------- */
+const chunk = (a, n) => { const r = []; for (let i = 0; i < a.length; i += n) r.push(a.slice(i, i + n)); return r.length ? r : [[]]; };
+function openMenu(m) { S.menu = Object.assign({ page: 0, cols: 2, buf: '', pages: [[]] }, m); }
+function menuKey(key) {
+  const M = S.menu;
+  if (key === 'ac') { if (!M.noCancel) S.menu = null; return; }
+  if (key === 'eq' && M.onEq) { S.menu = null; M.onEq(); return; }
+  if ((key === 'down' || key === 'up') && M.pages.length > 1) {
+    M.page = (M.page + (key === 'down' ? 1 : -1) + M.pages.length) % M.pages.length; M.buf = ''; return;
+  }
+  if (/^[0-9]$/.test(key)) {
+    if (M.digitFn) { if (M.digitFn(+key) !== false && S.menu === M) S.menu = null; return; }
+    const items = M.pages[M.page];
+    if (!items.length) return;
+    const len = items[0].n.length;
+    M.buf += key;
+    if (M.buf.length < len) return;
+    const pool = len > 1 ? [].concat(...M.pages) : items;
+    const it = pool.find(i => i.n === M.buf);
+    M.buf = '';
+    if (it) pickItem(it);
+  }
+}
+function pickItem(it) {
+  const M = S.menu;
+  S.menu = null;
+  it.fn();
+  if (S.menu === null && M && M.after) M.after();
+}
+function openModeMenu() {
+  openMenu({ title: '', cols: 2, pages: [[
+    { n: '1', label: 'COMP', fn: () => setMode('COMP') },
+    { n: '2', label: 'STAT', fn: () => setMode('STAT') },
+    { n: '3', label: 'BASE-N', fn: () => setMode('BASE') },
+    { n: '4', label: 'EQN', fn: () => setMode('EQN') },
+    { n: '5', label: 'TABLE', fn: () => setMode('TABLE') },
+  ]] });
+}
+function setMode(m) {
+  S.mode = m;
+  S.ed.clear(); S.showRes = false; S.res = null; S.hist = []; S.hi = -1; S.calcRun = null; S.top = null;
+  S.err = null; S.menu = null; S.prompt = null; S.hyp = false; S.pend = null;
+  S.stat.ed = null; S.eqn.ed = null;
+  if (m === 'COMP' || m === 'BASE') { S.screen = 'calc'; if (m === 'BASE') S.base = 'DEC'; }
+  if (m === 'STAT') { S.screen = 'statEdit'; openStatTypeMenu(true); }
+  if (m === 'EQN') { S.screen = 'eqnEdit'; openEqnTypeMenu(); }
+  if (m === 'TABLE') S.screen = 'tableF';
+}
+const mk = (on) => on ? ' <b>◂</b>' : '';
+function openSetup(page) {
+  const s = S.setup;
+  const p1 = [
+    { n: '1', label: 'MthIO' + mk(s.io === 'math'), fn: () => { s.io = 'math'; } },
+    { n: '2', label: 'LineIO' + mk(s.io === 'line'), fn: () => { s.io = 'line'; } },
+    { n: '3', label: 'Deg' + mk(s.angle === 'deg'), fn: () => { s.angle = 'deg'; } },
+    { n: '4', label: 'Rad' + mk(s.angle === 'rad'), fn: () => { s.angle = 'rad'; } },
+    { n: '5', label: 'Gra' + mk(s.angle === 'gra'), fn: () => { s.angle = 'gra'; } },
+    { n: '6', label: 'Fix' + mk(s.disp === 'fix'), fn: () => openMenu({ title: 'Fix 0~9?', digitFn: d => { s.disp = 'fix'; s.dispN = d; } }) },
+    { n: '7', label: 'Sci' + mk(s.disp === 'sci'), fn: () => openMenu({ title: 'Sci 0~9?', digitFn: d => { s.disp = 'sci'; s.dispN = d; } }) },
+    { n: '8', label: 'Norm' + mk(s.disp === 'norm'), fn: () => openMenu({ title: 'Norm 1~2?', digitFn: d => { if (d !== 1 && d !== 2) return false; s.disp = 'norm'; s.dispN = d; } }) },
+  ];
+  const p2 = [
+    { n: '1', label: 'ab/c' + mk(s.frac === 'ab'), fn: () => { s.frac = 'ab'; } },
+    { n: '2', label: 'd/c' + mk(s.frac === 'dc'), fn: () => { s.frac = 'dc'; } },
+    { n: '3', label: 'STAT', fn: () => openMenu({ title: 'Frequency?', cols: 2, pages: [[
+      { n: '1', label: 'ON' + mk(s.freq), fn: () => { s.freq = true; } },
+      { n: '2', label: 'OFF' + mk(!s.freq), fn: () => { s.freq = false; } }]] }) },
+    { n: '4', label: 'Getar', fn: () => openMenu({ title: 'Getar tombol?', cols: 2, pages: [[
+      { n: '1', label: 'ON' + mk(s.vib), fn: () => { s.vib = true; } },
+      { n: '2', label: 'OFF' + mk(!s.vib), fn: () => { s.vib = false; } }]] }) },
+  ];
+  openMenu({ cols: 2, pages: [p1, p2], page });
+}
+function openClr() {
+  const conf = (title, fn) => openMenu({ title, note: '[=] :Yes&nbsp;&nbsp;&nbsp;[AC] :Cancel', onEq: fn });
+  openMenu({ title: 'Clear?', cols: 1, pages: [[
+    { n: '1', label: 'Setup', fn: () => conf('Reset Setup?', () => { S.setup = Object.assign({}, DEF_SETUP); flash('Reset Setup'); }) },
+    { n: '2', label: 'Memory', fn: () => conf('Clear Memory?', () => { S.vars = VARS0(); S.ans = 0; flash('Clear Memory'); }) },
+    { n: '3', label: 'All', fn: () => conf('Reset All?', () => {
+      S.setup = Object.assign({}, DEF_SETUP); S.vars = VARS0(); S.ans = 0;
+      S.stat.rows = []; S.stat.type = '1var'; S.eqn.type = 0; S.eqn.coef = [];
+      S.table.ed.clear(); Object.assign(S.table, { start: 1, end: 5, step: 1 });
+      setMode('COMP'); flash('Reset All');
+    }) },
+  ]] });
+}
+function flash(msg) {
+  S.screen = homeScreen();
+  if (S.screen === 'calc') { S.ed.clear(); S.showRes = true; S.top = `<span class="kw">${msg}</span>`; S.res = null; }
+}
+function openConst() {
+  const items = CONSTS.map(c => ({ n: c[0], label: `<i>${c[1]}</i> <small>${c[2]}</small>`, fn: () => insertTok('const:' + c[0]) }));
+  openMenu({ title: 'CONST', cols: 1, pages: chunk(items, 3) });
+}
+function openConv() {
+  const items = CONVS.map(c => ({ n: c[0], label: c[1], fn: () => insertTok('conv:' + c[0]) }));
+  openMenu({ title: 'CONV', cols: 2, pages: chunk(items, 6) });
+}
+function openDrg() {
+  openMenu({ cols: 3, pages: [[
+    { n: '1', label: '°', fn: () => insertTok('degm') },
+    { n: '2', label: 'r', fn: () => insertTok('radm') },
+    { n: '3', label: 'g', fn: () => insertTok('gradm') }]] });
+}
+function openLogicMenu() {
+  const ins = v => () => insertNodes(S.ed, [T(v)], true);
+  openMenu({ cols: 2, pages: [[
+    { n: '1', label: 'and', fn: ins('and') }, { n: '2', label: 'or', fn: ins('or') },
+    { n: '3', label: 'xnor', fn: ins('xnor') }, { n: '4', label: 'xor', fn: ins('xor') },
+    { n: '5', label: 'Not(', fn: ins('fn:Not') }, { n: '6', label: 'Neg(', fn: ins('fn:Neg') }]] });
+}
+
+/* ---------- STAT ---------- */
+function openStatTypeMenu(force) {
+  const items = STAT_TYPES.map((t, i) => ({ n: String(i + 1), label: t[1], fn: () => setStatType(t[0]) }));
+  openMenu({ cols: 2, pages: [items], noCancel: !!force });
+}
+function setStatType(t) {
+  if (t !== S.stat.type) S.stat.rows = [];
+  Object.assign(S.stat, { type: t, r: 0, c: 0, top: 0, ed: null });
+  S.screen = 'statEdit';
+}
+function openStatMenu() {
+  const two = S.stat.type !== '1var', quad = S.stat.type === 'quad';
+  const st = name => () => insertTok('st:' + name);
+  const sub = (title, names) => () => openMenu({ title, cols: 2, pages: chunk(names.map((nm, i) => ({ n: String(i + 1), label: nm.replace(/^(.)hat/, '$1̂'), fn: nm.endsWith('hat') ? () => insertTok(nm) : st(nm) })), 8) });
+  const items = [
+    { n: '1', label: 'Type', fn: () => openStatTypeMenu(false) },
+    { n: '2', label: 'Data', fn: () => { S.screen = 'statEdit'; S.stat.ed = null; } },
+    { n: '3', label: 'Sum', fn: sub('Sum', two ? ['Σx²', 'Σx', 'Σy²', 'Σy', 'Σxy', 'Σx³', 'Σx²y', 'Σx⁴'] : ['Σx²', 'Σx']) },
+    { n: '4', label: 'Var', fn: sub('Var', two ? ['n', 'x̄', 'σx', 'sx', 'ȳ', 'σy', 'sy'] : ['n', 'x̄', 'σx', 'sx']) },
+  ];
+  if (two) items.push({ n: '5', label: 'Reg', fn: sub('Reg', quad ? ['A', 'B', 'C', 'x1hat', 'x2hat', 'yhat'] : ['A', 'B', 'r', 'xhat', 'yhat']) });
+  items.push({ n: two ? '6' : '5', label: 'MinMax', fn: sub('MinMax', two ? ['minX', 'maxX', 'minY', 'maxY'] : ['minX', 'maxX']) });
+  openMenu({ cols: 2, pages: [items] });
+}
+function statCols() {
+  const c = ['X'];
+  if (S.stat.type !== '1var') c.push('Y');
+  if (S.setup.freq) c.push('FREQ');
+  return c;
+}
+function statKey(key) {
+  const st = S.stat, cols = statCols(), N = st.rows.length;
+  st.c = Math.min(st.c, cols.length - 1);
+  if (st.ed) {
+    if (key === 'ac') { st.ed = null; return; }
+    if (key === 'eq') {
+      if (st.ed.isEmpty()) { st.ed = null; return; }
+      const v = round15(chk(ev(parseTree(st.ed.root, false), ctx())));
+      setCell(st.r, cols[st.c], v);
+      st.ed = null;
+      st.r = Math.min(st.r + 1, st.rows.length);
+      return fixTop(st, st.rows.length + 1);
+    }
+    if (key === 'S:1') return openStatMenu();
+    if (key === 'up' || key === 'down') return;
+    edKey(st.ed, key);
+    return;
+  }
+  switch (key) {
+    case 'ac': S.screen = 'calc'; S.ed.clear(); S.showRes = false; return;
+    case 'up': st.r = Math.max(0, st.r - 1); break;
+    case 'down': st.r = Math.min(N, st.r + 1); break;
+    case 'left': st.c = Math.max(0, st.c - 1); break;
+    case 'right': st.c = Math.min(cols.length - 1, st.c + 1); break;
+    case 'del': if (st.r < N) { st.rows.splice(st.r, 1); st.r = Math.min(st.r, st.rows.length); } break;
+    case 'S:1': return openStatMenu();
+    case 'eq': return;
+    default: {
+      const nodes = nodesForKey(key);
+      if (nodes && nodes !== 'ignore') { st.ed = new Editor(); st.ed.insertMany(nodes); }
+    }
+  }
+  fixTop(st, st.rows.length + 1);
+}
+function setCell(r, col, v) {
+  const rows = S.stat.rows;
+  if (r >= rows.length) { if (rows.length >= 80) mathErr(); rows.push({ x: 0, y: 0, f: 1 }); r = rows.length - 1; }
+  if (col === 'X') rows[r].x = v;
+  if (col === 'Y') rows[r].y = v;
+  if (col === 'FREQ') { if (v < 0) mathErr(); rows[r].f = v; }
+}
+function fixTop(o, total) {
+  const vis = 3;
+  if (o.r < o.top) o.top = o.r;
+  if (o.r >= o.top + vis) o.top = o.r - vis + 1;
+  o.top = Math.max(0, Math.min(o.top, Math.max(0, total - vis)));
+}
+function cellStr(v) {
+  if (v == null || !isFinite(v)) return '';
+  let s = String(parseFloat(v.toPrecision(6)));
+  if (s.length > 8 || /e/.test(s)) s = v.toExponential(2).replace('e+', 'E').replace('e', 'E');
+  return s.replace(/^-/, '−');
+}
+
+/* ---------- EQN ---------- */
+const EQN_T = {
+  1: { rows: 2, cols: 3, head: ['a', 'b', 'c'], label: 'a<sub>n</sub>X+b<sub>n</sub>Y=c<sub>n</sub>' },
+  2: { rows: 3, cols: 4, head: ['a', 'b', 'c', 'd'], label: 'a<sub>n</sub>X+b<sub>n</sub>Y+c<sub>n</sub>Z=d<sub>n</sub>' },
+  3: { rows: 1, cols: 3, head: ['a', 'b', 'c'], label: 'aX²+bX+c=0' },
+  4: { rows: 1, cols: 4, head: ['a', 'b', 'c', 'd'], label: 'aX³+bX²+cX+d=0' },
+};
+function openEqnTypeMenu() {
+  const items = [1, 2, 3, 4].map(i => ({ n: String(i), label: EQN_T[i].label, fn: () => setEqnType(i) }));
+  openMenu({ cols: 1, pages: [items], noCancel: !S.eqn.type });
+}
+function setEqnType(t) {
+  const d = EQN_T[t];
+  Object.assign(S.eqn, { type: t, coef: Array.from({ length: d.rows }, () => Array(d.cols).fill(0)), r: 0, c: 0, ed: null, sol: null, si: 0 });
+  S.screen = 'eqnEdit';
+}
+function eqnKey(key) {
+  const q = S.eqn, d = EQN_T[q.type];
+  if (!d) return openEqnTypeMenu();
+  const adv = () => { if (q.c < d.cols - 1) q.c++; else if (q.r < d.rows - 1) { q.r++; q.c = 0; } };
+  if (q.ed) {
+    if (key === 'ac') { q.ed = null; return; }
+    if (key === 'eq') {
+      if (q.ed.isEmpty()) { q.ed = null; return; }
+      q.coef[q.r][q.c] = round15(chk(ev(parseTree(q.ed.root, false), ctx())));
+      q.ed = null; adv(); return;
+    }
+    if (key === 'up' || key === 'down') return;
+    edKey(q.ed, key);
+    return;
+  }
+  switch (key) {
+    case 'ac': q.coef = q.coef.map(r => r.map(() => 0)); q.r = 0; q.c = 0; return;
+    case 'eq': return solveEqn();
+    case 'up': q.r = Math.max(0, q.r - 1); return;
+    case 'down': q.r = Math.min(d.rows - 1, q.r + 1); return;
+    case 'left': q.c = Math.max(0, q.c - 1); return;
+    case 'right': q.c = Math.min(d.cols - 1, q.c + 1); return;
+    case 'del': return;
+  }
+  const nodes = nodesForKey(key);
+  if (nodes && nodes !== 'ignore') { q.ed = new Editor(); q.ed.insertMany(nodes); }
+}
+function solveEqn() {
+  const q = S.eqn, A = q.coef, su = S.setup, fv = v => formatValue(v, su).html;
+  let sols = [];
+  if (q.type === 1 || q.type === 2) {
+    const r = solveLinear(A);
+    if (r.msg) sols = [{ label: '', html: r.msg, msg: true }];
+    else sols = r.sols.map(s => ({ label: s.label, html: fv(s.re) }));
+  } else if (q.type === 3) {
+    const [a, b, c] = A[0];
+    if (a === 0) mathErr();
+    const r = quadRoots(a, b, c);
+    if (r.exact) {
+      sols = r.D === 0 ? [{ label: 'X', html: quadExactHtml(r, 1, su) }]
+        : [{ label: 'X1', html: quadExactHtml(r, 1, su) }, { label: 'X2', html: quadExactHtml(r, 2, su) }];
+    } else if (r.real) {
+      sols = round15(r.real[0]) === round15(r.real[1]) ? [{ label: 'X', html: fv(r.real[0]) }]
+        : [{ label: 'X1', html: fv(r.real[0]) }, { label: 'X2', html: fv(r.real[1]) }];
+    } else sols = [{ label: 'X1', html: complexHtml(r.re, r.im, su) }, { label: 'X2', html: complexHtml(r.re, -r.im, su) }];
+  } else {
+    const [a, b, c, d] = A[0];
+    if (a === 0) mathErr();
+    const p = [1, b / a, c / a, d / a];
+    const x1 = polyRealRoot(p);
+    const q1 = p[1] + x1, q0 = p[2] + x1 * q1;
+    const D = q1 * q1 - 4 * q0;
+    const roots = [[x1, 0]];
+    if (D >= -1e-12 * Math.max(1, q1 * q1)) {
+      const sd = Math.sqrt(Math.max(0, D));
+      roots.push([(-q1 + sd) / 2, 0], [(-q1 - sd) / 2, 0]);
+    } else { const im = Math.sqrt(-D) / 2; roots.push([-q1 / 2, im], [-q1 / 2, -im]); }
+    // poles akar real dgn Newton pada polinom asli
+    const f = x => ((x + p[1]) * x + p[2]) * x + p[3], df = x => (3 * x + 2 * p[1]) * x + p[2];
+    roots.forEach(r => { if (r[1] === 0) for (let i = 0; i < 4; i++) { const dd = df(r[0]); if (!dd) break; const nx = r[0] - f(r[0]) / dd; if (isFinite(nx)) r[0] = nx; } });
+    sols = roots.map((r, i) => ({ label: 'X' + (i + 1), html: r[1] === 0 ? fv(r[0]) : complexHtml(r[0], r[1], su) }));
+  }
+  q.sol = sols; q.si = 0;
+  S.screen = 'eqnRes';
+}
+function eqnResKey(key) {
+  const q = S.eqn;
+  if (key === 'ac') { S.screen = 'eqnEdit'; return; }
+  if (key === 'up') { q.si = Math.max(0, q.si - 1); return; }
+  if (key === 'down' || key === 'eq') {
+    if (q.si < q.sol.length - 1) q.si++;
+    else if (key === 'eq') S.screen = 'eqnEdit';
+  }
+}
+
+/* ---------- TABLE ---------- */
+function tableFKey(key) {
+  const t = S.table;
+  if (key === 'eq') {
+    if (t.ed.isEmpty()) return;
+    parseTree(t.ed.root, false);
+    openPrompt('Start?', t.start, v1 => {
+      t.start = v1;
+      openPrompt('End?', t.end, v2 => {
+        t.end = v2;
+        openPrompt('Step?', t.step, v3 => { t.step = v3; buildTable(); });
+      });
+    });
+    return;
+  }
+  if (key === 'ac') { t.ed.clear(); return; }
+  edKey(t.ed, key);
+}
+function buildTable() {
+  const t = S.table;
+  if (t.step <= 0 || t.end < t.start) mathErr();
+  const count = Math.floor((t.end - t.start) / t.step + 1e-9) + 1;
+  if (count > 30) throw new CalcError('Insufficient MEM');
+  const ast = parseTree(t.ed.root, false), C = ctx();
+  t.rows = [];
+  for (let i = 0; i < count; i++) {
+    const x = round15(t.start + i * t.step);
+    let y;
+    try { y = round15(chk(ev(ast, withVar(C, 'X', x)))); } catch (e) { y = null; }
+    t.rows.push({ x, y });
+  }
+  t.r = 0; t.top = 0; t.col = 1;
+  S.screen = 'tableView';
+}
+function tableViewKey(key) {
+  const t = S.table;
+  switch (key) {
+    case 'ac': S.screen = 'tableF'; return;
+    case 'up': t.r = Math.max(0, t.r - 1); break;
+    case 'down': t.r = Math.min(t.rows.length - 1, t.r + 1); break;
+    case 'left': t.col = 0; break;
+    case 'right': t.col = 1; break;
+  }
+  fixTop(t, t.rows.length);
+}
+
+/* ---------- Render ---------- */
+function resHtml(r) {
+  if (!r) return '';
+  if (r.base) return baseHtml(r.v, S.base);
+  if (r.polar) {
+    const f = x => formatValue(x, S.setup, { decimal: true }).html;
+    return `${r.polar.la}=${f(r.polar.a)}<span class="op">,</span>${r.polar.lb}=${f(r.polar.b)}`;
+  }
+  const su = r.mixed != null ? Object.assign({}, S.setup, { frac: r.mixed ? 'ab' : 'dc' }) : S.setup;
+  const o = { approx: r.approx, eng: r.eng, dms: r.dms };
+  if (r.alt) { const d = formatValue(r.v, su, { approx: r.approx }); if (d.natural) o.decimal = true; else o.approx = false; }
+  return formatValue(r.v, su, o).html;
+}
+function calcHtml() {
+  let top;
+  if (S.showRes) top = S.top != null ? S.top : rl(S.ed.root, null, true);
+  else top = rl(S.ed.root, S.ed.cur, true);
+  const bot = S.showRes ? resHtml(S.res) : '';
+  const lbl = S.mode === 'BASE' ? `<span class="lbl">${BASE_LBL[S.base]}</span>` : '';
+  return `<div class="lin m" data-edit="${S.showRes ? 0 : 1}"><span class="trk">${top}</span></div><div class="lout m">${lbl}<span class="trk">${bot}</span></div>`;
+}
+function promptHtml() {
+  const P = S.prompt;
+  const ed = P.ed.isEmpty() ? CUR : rl(P.ed.root, P.ed.cur, true);
+  const curv = P.ed.isEmpty() && P.cur != null
+    ? (S.mode === 'BASE' ? baseHtml(P.cur, S.base) : formatValue(P.cur, S.setup, { decimal: true }).html) : '';
+  return `<div class="lin m" data-edit="1"><span class="trk"><span class="kw">${P.label}</span> ${ed}</span></div><div class="lout m"><span class="trk">${curv}</span></div>`;
+}
+function solveHtml() {
+  const R = S.solveRes, f = x => formatValue(x, S.setup, { decimal: true }).html;
+  return `<div class="soln m"><div class="a">${rl(R.tree, null, true)}</div>
+    <div class="b"><span>${R.name}=</span><span>${f(R.x)}</span></div>
+    <div class="c"><span>L−R=</span><span>${f(R.lr)}</span></div></div>`;
+}
+function menuHtml() {
+  const M = S.menu;
+  let h = M.title ? `<div class="mtitle">${M.title}</div>` : '';
+  if (M.note) h += `<div class="mnote">${M.note}</div>`;
+  const items = M.pages[M.page] || [];
+  if (items.length) {
+    h += `<div class="menu${M.cols === 1 ? ' c1' : ''}" style="--cols:${M.cols}">` +
+      items.map((it, i) => `<div data-mi="${i}"><b>${it.n}:</b>${it.label}</div>`).join('') + '</div>';
+  }
+  return h;
+}
+function statHtml() {
+  const st = S.stat, cols = statCols(), N = st.rows.length;
+  fixTop(st, N + 1);
+  let h = '<table class="tbl m"><tr><th style="width:22px"></th>' + cols.map(c => `<th>${c}</th>`).join('') + '</tr>';
+  for (let i = st.top; i < st.top + 3; i++) {
+    if (i > N) { h += '<tr><td class="no"></td>' + cols.map(() => '<td></td>').join('') + '</tr>'; continue; }
+    const row = st.rows[i];
+    h += `<tr><td class="no">${i + 1}</td>` + cols.map((c, j) => {
+      const v = row ? (c === 'X' ? row.x : c === 'Y' ? row.y : row.f) : null;
+      return `<td class="${i === st.r && j === st.c ? 'sel' : ''}">${row ? cellStr(v) : ''}</td>`;
+    }).join('') + '</tr>';
+  }
+  h += '</table>';
+  let foot;
+  if (st.ed) foot = rl(st.ed.root, st.ed.cur, true);
+  else {
+    const row = st.rows[st.r], c = cols[st.c];
+    const v = row ? (c === 'X' ? row.x : c === 'Y' ? row.y : row.f) : null;
+    foot = v == null ? '' : formatValue(v, S.setup, { decimal: true }).html;
+  }
+  const lbl = STAT_TYPES.find(t => t[0] === st.type)[1];
+  return h + `<div class="tfoot m" data-edit="${st.ed ? 1 : 0}"><span class="lbl">${lbl}</span><span class="trk">${foot}</span></div>`;
+}
+function eqnHtml() {
+  const q = S.eqn, d = EQN_T[q.type];
+  if (!d) return '';
+  let h = '<table class="tbl m"><tr>' + (d.rows > 1 ? '<th style="width:22px"></th>' : '') + d.head.map(c => `<th>${c}</th>`).join('') + '</tr>';
+  for (let i = 0; i < d.rows; i++) {
+    h += '<tr>' + (d.rows > 1 ? `<td class="no">${i + 1}</td>` : '') +
+      q.coef[i].map((v, j) => `<td class="${i === q.r && j === q.c ? 'sel' : ''}">${cellStr(v)}</td>`).join('') + '</tr>';
+  }
+  h += '</table>';
+  const foot = q.ed ? rl(q.ed.root, q.ed.cur, true) : formatValue(q.coef[q.r][q.c], S.setup, { decimal: true }).html;
+  return h + `<div class="tfoot m" data-edit="${q.ed ? 1 : 0}"><span class="lbl">${d.head[q.c]}${d.rows > 1 ? q.r + 1 : ''}</span><span class="trk">${foot}</span></div>`;
+}
+function eqnResHtml() {
+  const q = S.eqn, s = q.sol[q.si];
+  if (s.msg) return `<div class="err"><b>${s.html}</b></div>`;
+  return `<div class="lin m"><span class="trk">${s.label}=</span></div><div class="lout m"><span class="trk">${s.html}</span></div>`;
+}
+function tableFHtml() {
+  const t = S.table;
+  return `<div class="lin m" data-edit="1"><span class="trk"><span class="kw">f(X)=</span>${rl(t.ed.root, t.ed.cur, true)}</span></div><div class="lout m"></div>`;
+}
+function tableViewHtml() {
+  const t = S.table;
+  fixTop(t, t.rows.length);
+  let h = '<table class="tbl m"><tr><th style="width:22px"></th><th>X</th><th>F(X)</th></tr>';
+  for (let i = t.top; i < t.top + 3; i++) {
+    const r = t.rows[i];
+    if (!r) { h += '<tr><td class="no"></td><td></td><td></td></tr>'; continue; }
+    h += `<tr><td class="no">${i + 1}</td><td class="${i === t.r && t.col === 0 ? 'sel' : ''}">${cellStr(r.x)}</td>` +
+      `<td class="${i === t.r && t.col === 1 ? 'sel' : ''}">${r.y == null ? 'ERROR' : cellStr(r.y)}</td></tr>`;
+  }
+  h += '</table>';
+  const r = t.rows[t.r], v = r ? (t.col === 0 ? r.x : r.y) : null;
+  const foot = v == null ? (r ? 'ERROR' : '') : formatValue(v, S.setup, { decimal: true }).html;
+  return h + `<div class="tfoot m"><span class="trk">${foot}</span></div>`;
+}
+function errHtml() {
+  return `<div class="err"><b>${S.err}</b><small>[AC] :Cancel</small><small>[◀][▶] :Goto</small></div>`;
+}
+function arrows() {
+  if (S.err) return [false, false];
+  if (S.menu) return S.menu.pages.length > 1 ? [true, true] : [false, false];
+  switch (S.screen) {
+    case 'calc':
+      if (S.showRes && S.hi >= 0) return [S.hi > 0, S.hi < S.hist.length - 1];
+      return [!S.showRes && S.ed.isEmpty() && S.hist.length > 0, false];
+    case 'eqnRes': return [S.eqn.si > 0, S.eqn.si < S.eqn.sol.length - 1];
+    case 'statEdit': return [S.stat.top > 0, S.stat.top + 3 < S.stat.rows.length + 1];
+    case 'tableView': return [S.table.top > 0, S.table.top + 3 < S.table.rows.length];
+  }
+  return [false, false];
+}
+function indHtml() {
+  const s = S.setup, [up, dn] = arrows();
+  const it = [
+    ['S', S.shift], ['A', S.alpha], ['M', S.vars.M !== 0], ['STO', S.pend === 'sto'], ['RCL', S.pend === 'rcl'],
+    ['STAT', S.mode === 'STAT'], ['hyp', S.hyp],
+    ['D', s.angle === 'deg'], ['R', s.angle === 'rad'], ['G', s.angle === 'gra'],
+    ['FIX', s.disp === 'fix'], ['SCI', s.disp === 'sci'], ['Math', s.io === 'math'],
+  ];
+  const mode = { COMP: '', STAT: '', BASE: 'BASE', EQN: 'EQN', TABLE: 'TBL' }[S.mode];
+  return it.map(([t, on]) => `<span class="${on ? 'on' : ''}">${t}</span>`).join('') +
+    `<span class="sp"></span><span class="on">${mode}</span><span class="${up ? 'on' : ''}">▲</span><span class="${dn ? 'on' : ''}">▼</span>`;
+}
+function screenHtml() {
+  if (S.err) return errHtml();
+  if (S.menu) return menuHtml();
+  switch (S.screen) {
+    case 'calc': return calcHtml();
+    case 'prompt': return promptHtml();
+    case 'solve': return solveHtml();
+    case 'statEdit': return statHtml();
+    case 'eqnEdit': return eqnHtml();
+    case 'eqnRes': return eqnResHtml();
+    case 'tableF': return tableFHtml();
+    case 'tableView': return tableViewHtml();
+  }
+  return '';
+}
+function render() {
+  const lcd = $('#lcd');
+  lcd.classList.toggle('off', !S.on);
+  document.querySelector('.kshift button').classList.toggle('lit', S.shift);
+  document.querySelector('.kalpha button').classList.toggle('lit', S.alpha);
+  $('#ind').innerHTML = indHtml();
+  let html;
+  try { html = screenHtml(); }
+  catch (e) { S.err = e instanceof CalcError ? e.message : E_MATH; S.showRes = false; html = errHtml(); }
+  $('#scr').innerHTML = html;
+  layoutFix();
+}
+// tampilan dinamis: kecilkan teks jika tidak muat, geser agar kursor terlihat
+function layoutFix() {
+  document.querySelectorAll('#scr .lin, #scr .lout, #scr .tfoot').forEach(box => {
+    const trk = box.querySelector('.trk');
+    if (!trk) return;
+    const base = parseFloat(getComputedStyle(box).fontSize);
+    const isEdit = box.dataset.edit === '1';
+    let fs = base;
+    const minFs = isEdit ? base * 0.72 : base * 0.5;
+    while (fs > minFs && (trk.offsetHeight > box.clientHeight + 1 || (!isEdit && trk.offsetWidth > box.clientWidth))) {
+      fs -= 1; trk.style.fontSize = fs + 'px';
+    }
+    if (isEdit) {
+      const cur = trk.querySelector('.cur, .ph.act');
+      if (trk.offsetWidth > box.clientWidth && cur) {
+        const x = cur.getBoundingClientRect().left - trk.getBoundingClientRect().left;
+        let sx = S.scrollX;
+        if (x - sx > box.clientWidth - 16) sx = x - box.clientWidth + 16;
+        if (x - sx < 16) sx = Math.max(0, x - 16);
+        sx = Math.min(sx, trk.offsetWidth - box.clientWidth + 4);
+        S.scrollX = Math.max(0, sx);
+        box.scrollLeft = S.scrollX;
+        if (S.scrollX > 0) box.insertAdjacentHTML('beforeend', '<span class="arrL">◀</span>');
+        if (S.scrollX + box.clientWidth < trk.offsetWidth) box.insertAdjacentHTML('beforeend', '<span class="arrR">▶</span>');
+      } else if (box.classList.contains('lin')) S.scrollX = 0;
+    }
+  });
+}
+
+/* ---------- Keypad ---------- */
+const bx = '<span class="bx"></span>';
+// [id, wajah, label SHIFT, label ALPHA, label BASE, kelas]
+const G6 = [
+  ['shift', 'SHIFT', '', '', '', 'kshift'], ['alpha', 'ALPHA', '', '', '', 'kalpha'], ['mode', 'MODE', 'SETUP'], ['on', 'ON', '', '', '', 'kon'],
+  ['calc', 'CALC', 'SOLVE', '='], ['integ', '∫dx', 'd/dx'], ['inv', `x${'<span class="sup">−1</span>'}`, 'x!'], ['logb', `log<span style="font-size:.6em;vertical-align:-.35em">${bx}</span>${bx}`, 'Σ'],
+  ['frac', `<span class="fb">${bx}<i></i>${bx}</span>`, 'a b/c'], ['sqrt', `√${bx}`, '∛'], ['sq', 'x<span class="sup">2</span>', 'x³', '', 'DEC'], ['pow', `x<span class="sup">${bx}</span>`, 'ⁿ√', '', 'HEX'], ['log', 'log', '10ˣ', '', 'BIN'], ['ln', 'ln', 'eˣ', '', 'OCT'],
+  ['neg', '(−)', '', 'A'], ['dms', '°′″', '←', 'B'], ['hyp', 'hyp', 'Abs', 'C'], ['sin', 'sin', 'sin⁻¹', 'D'], ['cos', 'cos', 'cos⁻¹', 'E'], ['tan', 'tan', 'tan⁻¹', 'F'],
+  ['rcl', 'RCL', 'STO'], ['eng', 'ENG', '←'], ['lp', '(', '%'], ['rp', ')', ',', 'X'], ['sd', 'S⇔D', 'ab/c⇔d/c', 'Y'], ['mplus', 'M+', 'M−', 'M'],
+];
+const G5 = [
+  ['7', '7', 'CONST'], ['8', '8', 'CONV'], ['9', '9', 'CLR'], ['del', 'DEL', '', '', '', 'acc'], ['ac', 'AC', 'OFF', '', '', 'acc'],
+  ['4', '4'], ['5', '5'], ['6', '6'], ['mul', '×', 'nPr'], ['div', '÷', 'nCr'],
+  ['1', '1', 'STAT'], ['2', '2'], ['3', '3', 'BASE'], ['plus', '+', 'Pol'], ['minus', '−', 'Rec'],
+  ['0', '0', 'Rnd'], ['dot', '.', 'Ran#'], ['exp', '×10ˣ', 'π', 'e', '', 'sm'], ['ans', 'Ans', 'DRG▸', '', '', 'sm'], ['eq', '='],
+];
+const REPEAT = new Set(['del', 'left', 'right', 'up', 'down']);
+function bindPress(btn, id) {
+  let t1 = null, t2 = null;
+  btn.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    btn.classList.add('pr');
+    press(id);
+    if (REPEAT.has(id)) t1 = setTimeout(() => { t2 = setInterval(() => press(id, true), 85); }, 420);
+  });
+  const up = () => { btn.classList.remove('pr'); clearTimeout(t1); clearInterval(t2); };
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => btn.addEventListener(ev, up));
+  btn.addEventListener('contextmenu', e => e.preventDefault());
+}
+function keyEl(d) {
+  const [id, face, sh = '', al = '', bs = '', cls = ''] = d;
+  const k = document.createElement('div');
+  k.className = 'k ' + cls;
+  k.innerHTML = `<div class="lab"><span class="s">${sh}</span><span class="${bs ? 'b' : 'a'}">${bs || al}</span></div><button type="button" aria-label="${id}">${face}</button>`;
+  bindPress(k.querySelector('button'), id);
+  return k;
+}
+function buildPad() {
+  const g6 = $('#g6'), g5 = $('#g5');
+  const rp = document.createElement('div');
+  rp.className = 'rp';
+  rp.innerHTML = '<div class="disk"><button class="u" type="button">▲</button><button class="d" type="button">▼</button><button class="l" type="button">◀</button><button class="r" type="button">▶</button><div class="c">REPLAY</div></div>';
+  [['u', 'up'], ['d', 'down'], ['l', 'left'], ['r', 'right']].forEach(([c, id]) => bindPress(rp.querySelector('.' + c), id));
+  g6.appendChild(rp);
+  G6.forEach(d => g6.appendChild(keyEl(d)));
+  G5.forEach(d => g5.appendChild(keyEl(d)));
+  // ketuk item menu langsung di layar
+  $('#scr').addEventListener('click', e => {
+    const el = e.target.closest('[data-mi]');
+    if (!el || !S.menu) return;
+    const it = (S.menu.pages[S.menu.page] || [])[+el.dataset.mi];
+    if (!it) return;
+    try { pickItem(it); } catch (err) { S.err = err instanceof CalcError ? err.message : E_MATH; }
+    render(); save();
+  });
+  // keyboard fisik (opsional)
+  const KB = {
+    Enter: 'eq', '=': 'eq', Backspace: 'del', Delete: 'del', Escape: 'ac', ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down',
+    '.': 'dot', ',': 'dot', '+': 'plus', '-': 'minus', '*': 'mul', '/': 'div', '(': 'lp', ')': 'rp', '^': 'pow',
+  };
+  document.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const id = /^[0-9]$/.test(e.key) ? e.key : KB[e.key];
+    if (id) { e.preventDefault(); press(id); }
+  });
+}
+
+/* ---------- Mulai ---------- */
+load();
+buildPad();
+render();
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+</script>
+</body>
+</html>
